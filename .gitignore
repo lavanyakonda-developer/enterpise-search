@@ -1,0 +1,13 @@
+# Local planning and assistant files
+PLAN.md
+CLAUDE.md
+AGENTS.md
+notes/
+drafts/
+.claude/
+.codex/
+*.local.md
+
+# Data and secrets
+data/
+.env

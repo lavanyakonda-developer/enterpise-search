@@ -1,0 +1,22 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    ports:
+      - "6333:6333"  # REST
+      - "6334:6334"  # gRPC
+    volumes:
+      - ./data/qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      retries: 5
+
+  phoenix:
+    image: arizephoenix/phoenix:version-22.3
+    ports:
+      - "6006:6006"  # UI + OTLP HTTP collector
+      - "4317:4317"  # OTLP gRPC collector
+    volumes:
+      - ./data/phoenix:/mnt/data
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
