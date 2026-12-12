@@ -23,3 +23,15 @@ def test_cache_key_depends_on_model(tmp_path):
     a = EmbeddingCache(tmp_path / "a.sqlite", "model-a")
     b = EmbeddingCache(tmp_path / "b.sqlite", "model-b")
     assert a.key("x") != b.key("x")
+
+
+def test_cache_works_from_another_thread(tmp_path):
+    import threading
+
+    cache = EmbeddingCache(tmp_path / "c.sqlite", "m")
+    cache.put_many({"k": np.ones(2, dtype=np.float32)})
+    result: dict = {}
+    worker = threading.Thread(target=lambda: result.update(cache.get_many(["k"])))
+    worker.start()
+    worker.join()
+    assert result["k"].tolist() == [1.0, 1.0]

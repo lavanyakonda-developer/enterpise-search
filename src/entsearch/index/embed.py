@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -22,7 +23,9 @@ class EmbeddingCache:
     def __init__(self, path: Path, model: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.model = model
-        self.db = sqlite3.connect(path)
+        # Shared across API worker threads; the lock serialises access to the connection.
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.lock = threading.Lock()
         self.db.execute("CREATE TABLE IF NOT EXISTS emb (key TEXT PRIMARY KEY, vec BLOB)")
 
     def key(self, text: str) -> str:
@@ -33,17 +36,19 @@ class EmbeddingCache:
         for i in range(0, len(keys), 500):
             part = list(keys[i : i + 500])
             marks = ",".join("?" * len(part))
-            rows = self.db.execute(f"SELECT key, vec FROM emb WHERE key IN ({marks})", part)
+            with self.lock:
+                rows = self.db.execute(
+                    f"SELECT key, vec FROM emb WHERE key IN ({marks})", part
+                ).fetchall()
             for key, blob in rows:
                 found[key] = np.frombuffer(blob, dtype=np.float32)
         return found
 
     def put_many(self, items: dict[str, np.ndarray]) -> None:
-        self.db.executemany(
-            "INSERT OR REPLACE INTO emb VALUES (?, ?)",
-            [(k, v.astype(np.float32).tobytes()) for k, v in items.items()],
-        )
-        self.db.commit()
+        rows = [(k, v.astype(np.float32).tobytes()) for k, v in items.items()]
+        with self.lock:
+            self.db.executemany("INSERT OR REPLACE INTO emb VALUES (?, ?)", rows)
+            self.db.commit()
 
 
 def embed_cached(texts: list[str], cache: EmbeddingCache, encode: EncodeFn) -> np.ndarray:

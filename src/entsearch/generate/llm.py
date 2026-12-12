@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import threading
 from pathlib import Path
 
 import httpx
@@ -19,7 +20,9 @@ from entsearch.config import GeneratorConfig
 class LLMCache:
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Shared across API worker threads; the lock serialises access to the connection.
         self.db = sqlite3.connect(path, check_same_thread=False)
+        self.lock = threading.Lock()
         self.db.execute("CREATE TABLE IF NOT EXISTS llm (key TEXT PRIMARY KEY, response TEXT)")
 
     @staticmethod
@@ -27,12 +30,14 @@ class LLMCache:
         return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
 
     def get(self, key: str) -> str | None:
-        row = self.db.execute("SELECT response FROM llm WHERE key = ?", (key,)).fetchone()
+        with self.lock:
+            row = self.db.execute("SELECT response FROM llm WHERE key = ?", (key,)).fetchone()
         return row[0] if row else None
 
     def put(self, key: str, response: str) -> None:
-        self.db.execute("INSERT OR REPLACE INTO llm VALUES (?, ?)", (key, response))
-        self.db.commit()
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO llm VALUES (?, ?)", (key, response))
+            self.db.commit()
 
 
 class OllamaChat:

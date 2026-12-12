@@ -17,4 +17,4 @@ retriever:
   k: 5
 generator:
   provider: ollama
-  model: TBD
+  model: llama3.1:8b  # fewest unsupported claims in a 5-question check vs qwen3:8b
