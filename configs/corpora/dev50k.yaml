@@ -6,3 +6,10 @@ question_files:
   - data/raw/v1.0.0/extra_questions.jsonl
 distractors: 50000
 seed: 13
+# Extra documents always included: sources of the hand-written sanity-check questions.
+include_paths:
+  - "confluence/product-docs/requirements/dsid_e2d6a2dac2fc4a668f6cb5dd7526b60c__prd-sla-weighted-variant-selector-2027-01-15.txt"
+  - "fireflies/all-hands/dsid_5e812842592f40fabee353048922d0ca__2026-12-20-annual-maintain-mobilize-ops-bench.txt"
+  - "gmail/grace_oconnor/dsid_0f27465b3dab45529dff56b3e69188a4__20261009-timebox-25m-exploratory-2tz-options.txt"
+  - "jira/customer-support/dsid_a06187b50964482baa15451aed747dc9__SUP-215789-streaming-short-session-fanout-kv-warmup-gpu-driver-terminate-5xx.txt"
+  - "slack/eng-releases/dsid_52639f0901e54d9f9c7ab20c0465bbd0__2019001234-simulate-annotate-release-shim.txt"

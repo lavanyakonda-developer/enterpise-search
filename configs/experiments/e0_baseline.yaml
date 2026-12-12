@@ -1,0 +1,20 @@
+# Naive baseline: fixed-size chunks, dense retrieval, top-5 into a local LLM, no citations.
+name: e0_baseline
+corpus_config: configs/corpora/dev50k.yaml
+chunker:
+  strategy: fixed
+  size: 510      # BGE accepts 512 tokens including [CLS] and [SEP]
+  overlap: 64
+embedder:
+  model: BAAI/bge-base-en-v1.5
+  short_name: bge-base
+  device: mps
+  batch_size: 32
+  # Query prefix recommended by the BGE v1.5 model card for retrieval; passages get none.
+  query_instruction: "Represent this sentence for searching relevant passages: "
+retriever:
+  mode: dense
+  k: 5
+generator:
+  provider: ollama
+  model: TBD

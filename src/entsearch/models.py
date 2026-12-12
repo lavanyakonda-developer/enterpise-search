@@ -48,3 +48,20 @@ class Chunk(BaseModel):
     chunk_strategy: str
     token_count: int
     metadata: dict[str, str] = Field(default_factory=dict)
+
+
+class RetrievedChunk(BaseModel):
+    chunk: Chunk
+    score: float
+    rank: int
+    retriever: str
+
+
+class BaselineAnswer(BaseModel):
+    """Answer without citations: the plain retrieve-then-generate baseline."""
+
+    question: str
+    answer_text: str
+    retrieved: list[RetrievedChunk]
+    model: str
+    latency_ms: dict[str, float]

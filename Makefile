@@ -1,4 +1,4 @@
-.PHONY: setup data inspect up down test lint
+.PHONY: setup data inspect up down test lint index serve
 
 setup:            ## install deps + git hooks
 	uv sync
@@ -21,3 +21,9 @@ test:
 
 lint:
 	uv run ruff check . && uv run ruff format --check .
+
+index:            ## chunk + embed + load Qdrant for CONFIG (default: e0 baseline)
+	uv run python scripts/build_index.py $(or $(CONFIG),configs/experiments/e0_baseline.yaml)
+
+serve:            ## API on http://127.0.0.1:8000 (docs at /docs)
+	uv run uvicorn entsearch.api.main:app --port 8000

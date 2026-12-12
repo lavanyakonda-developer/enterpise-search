@@ -21,6 +21,7 @@ class CorpusConfig(BaseModel):
     question_files: list[Path]
     distractors: int | None = None  # None means the full corpus
     seed: int = 0
+    include_paths: list[str] = []  # always included, on top of gold docs and the sample
 
     @classmethod
     def from_yaml(cls, path: Path) -> CorpusConfig:
@@ -74,7 +75,7 @@ def select_paths(config: CorpusConfig) -> tuple[list[str], int]:
         rest = sorted(p for paths in others.values() for p in paths)
     else:
         rest = proportional_sample(others, config.distractors, random.Random(config.seed))
-    return sorted(gold_paths + rest), len(gold_paths)
+    return sorted(set(gold_paths + rest + config.include_paths)), len(gold_paths)
 
 
 def load_paths(paths_file: Path) -> list[str]:
