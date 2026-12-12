@@ -18,3 +18,12 @@ retriever:
 generator:
   provider: ollama
   model: llama3.1:8b  # fewest unsupported claims in a 5-question check vs qwen3:8b
+eval:
+  evalset_dir: data/evalsets/v1
+  retrieval_ks: [5, 10, 20]
+  judge:
+    provider: ollama
+    model: qwen3:8b   # differs from the generator, so no model grades its own answers
+    think: true
+    max_tokens: 4096  # includes reasoning tokens
+    num_ctx: 16384

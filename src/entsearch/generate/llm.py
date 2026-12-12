@@ -1,6 +1,6 @@
 """Chat completions from a local Ollama server, cached on disk.
 
-The cache key covers the model, messages and generation options, so a rerun with identical
+The cache key covers the model, messages, options and output schema, so a rerun with identical
 inputs is free and deterministic.
 """
 
@@ -10,11 +10,21 @@ import hashlib
 import json
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 import httpx
+from pydantic import BaseModel
 
 from entsearch.config import GeneratorConfig
+
+
+class LLMResult(BaseModel):
+    text: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    cached: bool = False
+    latency_ms: float = 0.0
 
 
 class LLMCache:
@@ -29,25 +39,29 @@ class LLMCache:
     def key(request: dict) -> str:
         return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
 
-    def get(self, key: str) -> str | None:
+    def get(self, key: str) -> LLMResult | None:
         with self.lock:
             row = self.db.execute("SELECT response FROM llm WHERE key = ?", (key,)).fetchone()
-        return row[0] if row else None
+        if row is None:
+            return None
+        return LLMResult.model_validate_json(row[0]).model_copy(update={"cached": True})
 
-    def put(self, key: str, response: str) -> None:
+    def put(self, key: str, result: LLMResult) -> None:
         with self.lock:
-            self.db.execute("INSERT OR REPLACE INTO llm VALUES (?, ?)", (key, response))
+            self.db.execute(
+                "INSERT OR REPLACE INTO llm VALUES (?, ?)", (key, result.model_dump_json())
+            )
             self.db.commit()
 
 
 class OllamaChat:
     def __init__(self, config: GeneratorConfig, cache_dir: Path = Path("data/cache/llm")) -> None:
         self.config = config
-        self.cache = LLMCache(cache_dir / "ollama.sqlite")
-        self.http = httpx.Client(base_url=config.base_url, timeout=300)
+        self.cache = LLMCache(cache_dir / "ollama_v2.sqlite")
+        self.http = httpx.Client(base_url=config.base_url, timeout=900)
 
-    def request(self, messages: list[dict[str, str]]) -> dict:
-        return {
+    def request(self, messages: list[dict[str, str]], schema: dict | None = None) -> dict:
+        req = {
             "model": self.config.model,
             "messages": messages,
             "stream": False,
@@ -59,16 +73,25 @@ class OllamaChat:
                 "seed": 0,
             },
         }
+        if schema is not None:
+            req["format"] = schema
+        return req
 
-    def complete(self, messages: list[dict[str, str]]) -> tuple[str, bool]:
-        """Return (text, served_from_cache)."""
-        req = self.request(messages)
+    def complete(self, messages: list[dict[str, str]], schema: dict | None = None) -> LLMResult:
+        req = self.request(messages, schema)
         key = self.cache.key(req)
         cached = self.cache.get(key)
         if cached is not None:
-            return cached, True
+            return cached
+        start = time.perf_counter()
         resp = self.http.post("/api/chat", json=req)
         resp.raise_for_status()
-        text = resp.json()["message"]["content"].strip()
-        self.cache.put(key, text)
-        return text, False
+        body = resp.json()
+        result = LLMResult(
+            text=body["message"]["content"].strip(),
+            prompt_tokens=body.get("prompt_eval_count"),
+            completion_tokens=body.get("eval_count"),
+            latency_ms=round((time.perf_counter() - start) * 1000, 1),
+        )
+        self.cache.put(key, result)
+        return result

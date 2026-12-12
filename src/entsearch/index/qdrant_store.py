@@ -42,3 +42,13 @@ def dense_search(
 ) -> list[tuple[Chunk, float]]:
     hits = client.query_points(name, query=vector.tolist(), limit=k, with_payload=True).points
     return [(Chunk.model_validate(h.payload), h.score) for h in hits]
+
+
+def dense_search_docs(
+    client: QdrantClient, name: str, vector: np.ndarray, k: int
+) -> list[tuple[Chunk, float]]:
+    """Top k distinct documents, each represented by its best-scoring chunk."""
+    groups = client.query_points_groups(
+        name, query=vector.tolist(), group_by="doc_id", limit=k, group_size=1, with_payload=True
+    ).groups
+    return [(Chunk.model_validate(g.hits[0].payload), g.hits[0].score) for g in groups]

@@ -10,7 +10,7 @@ from entsearch.config import ExperimentConfig
 from entsearch.generate.llm import OllamaChat
 from entsearch.generate.prompts import baseline_messages
 from entsearch.index.embed import Embedder
-from entsearch.index.qdrant_store import dense_search
+from entsearch.index.qdrant_store import dense_search, dense_search_docs
 from entsearch.models import BaselineAnswer, RetrievedChunk
 
 
@@ -31,15 +31,27 @@ class Pipeline:
             for i, (chunk, score) in enumerate(hits)
         ]
 
+    def retrieve_docs(self, question: str, k: int) -> list[RetrievedChunk]:
+        """Top k distinct documents (best chunk each), for document-level retrieval metrics."""
+        vector = self.embedder.embed_query(question)
+        hits = dense_search_docs(self.qdrant, self.config.collection, vector, k)
+        return [
+            RetrievedChunk(chunk=chunk, score=score, rank=i + 1, retriever="dense")
+            for i, (chunk, score) in enumerate(hits)
+        ]
+
     def answer(self, question: str) -> BaselineAnswer:
         t0 = time.perf_counter()
         retrieved = self.retrieve(question)
         t1 = time.perf_counter()
-        text, _ = self.llm.complete(baseline_messages(question, retrieved))
+        result = self.llm.complete(baseline_messages(question, retrieved))
         t2 = time.perf_counter()
         return BaselineAnswer(
             question=question,
-            answer_text=text,
+            answer_text=result.text,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            cached=result.cached,
             retrieved=retrieved,
             model=self.config.generator.model,
             latency_ms={

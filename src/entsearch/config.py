@@ -44,6 +44,12 @@ class GeneratorConfig(BaseModel):
     think: bool = False  # reasoning mode, for models that support it
 
 
+class EvalConfig(BaseModel):
+    evalset_dir: Path
+    retrieval_ks: list[int] = [5, 10, 20]
+    judge: GeneratorConfig
+
+
 class ExperimentConfig(BaseModel):
     name: str
     corpus_config: Path
@@ -51,6 +57,7 @@ class ExperimentConfig(BaseModel):
     embedder: EmbedderConfig
     retriever: RetrieverConfig
     generator: GeneratorConfig
+    eval: EvalConfig
     qdrant_url: str = "http://localhost:6333"
 
     @classmethod

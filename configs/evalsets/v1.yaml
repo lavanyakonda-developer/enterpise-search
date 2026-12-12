@@ -1,0 +1,6 @@
+# Dev/test split of the 500 core benchmark questions, stratified by question type.
+name: v1
+question_file: data/raw/v1.0.0/questions.jsonl
+dev_size: 100        # target; per-type minimums can push it slightly over
+min_dev_per_type: 4  # every question type gets a usable dev signal
+seed: 2026

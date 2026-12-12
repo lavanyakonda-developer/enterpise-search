@@ -65,3 +65,6 @@ class BaselineAnswer(BaseModel):
     retrieved: list[RetrievedChunk]
     model: str
     latency_ms: dict[str, float]
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    cached: bool = False  # generation served from the disk cache

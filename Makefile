@@ -1,4 +1,4 @@
-.PHONY: setup data inspect up down test lint index serve
+.PHONY: setup data inspect up down test lint index serve eval eval-retrieval evalset
 
 setup:            ## install deps + git hooks
 	uv sync
@@ -27,3 +27,12 @@ index:            ## chunk + embed + load Qdrant for CONFIG (default: e0 baselin
 
 serve:            ## API on http://127.0.0.1:8000 (docs at /docs)
 	uv run uvicorn entsearch.api.main:app --port 8000
+
+eval:             ## full scorecard (generation + judge) on dev for CONFIG; cached LLM calls
+	uv run python evals/run_experiment.py $(or $(CONFIG),configs/experiments/e0_baseline.yaml) --split dev
+
+eval-retrieval:   ## retrieval-only scorecard on dev for CONFIG (~1 min)
+	uv run python evals/run_experiment.py $(or $(CONFIG),configs/experiments/e0_baseline.yaml) --split dev --retrieval-only
+
+evalset:          ## dev/test split of the benchmark questions
+	uv run python evals/build_eval_set.py configs/evalsets/v1.yaml
