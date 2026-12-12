@@ -1,0 +1,8 @@
+# Development corpus: every gold document plus a source-proportional sample of distractors.
+name: dev50k
+release_zip: data/raw/v1.0.0/all_documents.zip
+question_files:
+  - data/raw/v1.0.0/questions.jsonl
+  - data/raw/v1.0.0/extra_questions.jsonl
+distractors: 50000
+seed: 13
