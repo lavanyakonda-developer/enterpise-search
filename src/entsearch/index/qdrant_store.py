@@ -1,13 +1,18 @@
-"""Qdrant collection setup, chunk upserts and dense search."""
+"""Qdrant collection with two named vectors per chunk: dense embeddings and BM25 sparse weights."""
 
 from __future__ import annotations
 
 import uuid
+from typing import Literal
 
 import numpy as np
 from qdrant_client import QdrantClient, models
 
 from entsearch.models import Chunk
+
+DENSE = "dense"
+SPARSE = "bm25"
+Vector = np.ndarray | tuple[list[int], list[float]]
 
 
 def point_id(chunk_id: str) -> str:
@@ -15,40 +20,73 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
 
 
-def ensure_collection(client: QdrantClient, name: str, dim: int) -> None:
+def create_collection(client: QdrantClient, name: str, dim: int, recreate: bool = False) -> None:
     if client.collection_exists(name):
-        return
+        if not recreate:
+            return
+        client.delete_collection(name)
     client.create_collection(
-        name, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE)
+        name,
+        vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
+        sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
     )
     for field in ("source", "doc_id"):
         client.create_payload_index(name, field, models.PayloadSchemaType.KEYWORD)
 
 
 def upsert_chunks(
-    client: QdrantClient, name: str, chunks: list[Chunk], vectors: np.ndarray, batch: int = 256
+    client: QdrantClient,
+    name: str,
+    chunks: list[Chunk],
+    dense: np.ndarray,
+    sparse: list[tuple[list[int], list[float]]],
+    batch: int = 256,
 ) -> None:
     """Upsert in batches: Qdrant rejects JSON request bodies over 32 MB."""
     points = [
-        models.PointStruct(id=point_id(c.chunk_id), vector=v.tolist(), payload=c.model_dump())
-        for c, v in zip(chunks, vectors, strict=True)
+        models.PointStruct(
+            id=point_id(c.chunk_id),
+            vector={DENSE: d.tolist(), SPARSE: models.SparseVector(indices=s[0], values=s[1])},
+            payload=c.model_dump(),
+        )
+        for c, d, s in zip(chunks, dense, sparse, strict=True)
     ]
     for i in range(0, len(points), batch):
         client.upsert(name, points=points[i : i + batch], wait=False)
 
 
-def dense_search(
-    client: QdrantClient, name: str, vector: np.ndarray, k: int
+def _query(vector: Vector, using: str):
+    if using == DENSE:
+        return vector.tolist()
+    indices, values = vector
+    return models.SparseVector(indices=indices, values=values)
+
+
+def search(
+    client: QdrantClient,
+    name: str,
+    using: Literal["dense", "bm25"],
+    vector: Vector,
+    k: int,
+    distinct_docs: bool = False,
+    params: models.SearchParams | None = None,
 ) -> list[tuple[Chunk, float]]:
-    hits = client.query_points(name, query=vector.tolist(), limit=k, with_payload=True).points
+    """Top k chunks, or with distinct_docs the top k documents (best chunk each)."""
+    query = _query(vector, using)
+    if distinct_docs:
+        groups = client.query_points_groups(
+            name,
+            query=query,
+            using=using,
+            group_by="doc_id",
+            limit=k,
+            group_size=1,
+            with_payload=True,
+            search_params=params,
+        ).groups
+        hits = [g.hits[0] for g in groups]
+    else:
+        hits = client.query_points(
+            name, query=query, using=using, limit=k, with_payload=True, search_params=params
+        ).points
     return [(Chunk.model_validate(h.payload), h.score) for h in hits]
-
-
-def dense_search_docs(
-    client: QdrantClient, name: str, vector: np.ndarray, k: int
-) -> list[tuple[Chunk, float]]:
-    """Top k distinct documents, each represented by its best-scoring chunk."""
-    groups = client.query_points_groups(
-        name, query=vector.tolist(), group_by="doc_id", limit=k, group_size=1, with_payload=True
-    ).groups
-    return [(Chunk.model_validate(g.hits[0].payload), g.hits[0].score) for g in groups]

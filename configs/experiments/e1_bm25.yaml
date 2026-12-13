@@ -1,0 +1,5 @@
+# Keyword floor: BM25 only, same chunks as the baseline.
+base: e0_baseline.yaml
+name: e1_bm25
+retriever:
+  mode: bm25

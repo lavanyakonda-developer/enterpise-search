@@ -14,6 +14,8 @@ embedder:
   query_instruction: "Represent this sentence for searching relevant passages: "
 retriever:
   mode: dense
+  candidates: 50  # used by hybrid only
+  dense_exact: true  # deterministic dev comparisons; HNSW measured separately
   k: 5
 generator:
   provider: ollama

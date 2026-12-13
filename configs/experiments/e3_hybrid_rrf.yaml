@@ -1,0 +1,7 @@
+# Dense + BM25, each to depth `candidates`, merged with Reciprocal Rank Fusion.
+base: e0_baseline.yaml
+name: e3_hybrid_rrf
+retriever:
+  mode: hybrid
+  candidates: 50
+  rrf_k: 60

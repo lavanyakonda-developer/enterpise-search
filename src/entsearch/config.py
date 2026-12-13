@@ -11,6 +11,25 @@ from pydantic import BaseModel
 from entsearch.ingest.corpus import CorpusConfig
 
 
+def deep_merge(base: dict, override: dict) -> dict:
+    merged = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = deep_merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def load_with_base(path: Path) -> dict:
+    """Load YAML; a top-level `base:` names a parent config (relative path) to override."""
+    data = yaml.safe_load(path.read_text())
+    parent = data.pop("base", None)
+    if parent is None:
+        return data
+    return deep_merge(load_with_base(path.parent / parent), data)
+
+
 class ChunkerConfig(BaseModel):
     strategy: Literal["fixed"] = "fixed"
     size: int
@@ -29,9 +48,20 @@ class EmbedderConfig(BaseModel):
     query_instruction: str = ""  # prepended to queries only, never to passages
 
 
+class SparseConfig(BaseModel):
+    """BM25 parameters; they shape the stored document weights, so they belong to the index."""
+
+    k1: float = 1.2
+    b: float = 0.75
+
+
 class RetrieverConfig(BaseModel):
-    mode: Literal["dense"] = "dense"
-    k: int
+    mode: Literal["dense", "bm25", "hybrid"] = "dense"
+    k: int  # chunks handed to the generator
+    candidates: int = 50  # per-retriever depth before fusion
+    rrf_k: int = 60
+    dense_exact: bool = False  # brute-force dense search instead of approximate HNSW
+    hnsw_ef: int | None = None  # HNSW search width when not exact; None = Qdrant default
 
 
 class GeneratorConfig(BaseModel):
@@ -55,6 +85,7 @@ class ExperimentConfig(BaseModel):
     corpus_config: Path
     chunker: ChunkerConfig
     embedder: EmbedderConfig
+    sparse: SparseConfig = SparseConfig()
     retriever: RetrieverConfig
     generator: GeneratorConfig
     eval: EvalConfig
@@ -62,7 +93,7 @@ class ExperimentConfig(BaseModel):
 
     @classmethod
     def from_yaml(cls, path: Path) -> ExperimentConfig:
-        return cls.model_validate(yaml.safe_load(path.read_text()))
+        return cls.model_validate(load_with_base(path))
 
     @property
     def corpus(self) -> CorpusConfig:
