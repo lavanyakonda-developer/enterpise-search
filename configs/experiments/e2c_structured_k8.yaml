@@ -1,0 +1,5 @@
+# Generator context sweep: 8 reranked chunks instead of 5, otherwise identical to E2b.
+base: e2b_structured_header.yaml
+name: e2c_structured_k8
+retriever:
+  k: 8

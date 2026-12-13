@@ -1,0 +1,6 @@
+# Rerank depth sweep: only the top 20 fused chunks go to the cross-encoder.
+base: e4_hybrid_rerank.yaml
+name: e4b_rerank_depth20
+retriever:
+  rerank:
+    depth: 20

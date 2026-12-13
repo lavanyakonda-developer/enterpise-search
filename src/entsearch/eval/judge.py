@@ -85,6 +85,25 @@ FAITHFUL_SCHEMA = {
 }
 
 
+class JudgeError(RuntimeError):
+    """The judge produced no usable JSON, even after the retry."""
+
+
+def _structured(llm: OllamaChat, messages: list[dict[str, str]], schema: dict) -> dict:
+    """JSON from the judge; one retry with a larger budget if reasoning used up the first."""
+    budgets = [None]
+    if llm.config.retry_max_tokens:
+        budgets.append(llm.config.retry_max_tokens)
+    last = ""
+    for budget in budgets:
+        text = llm.complete(messages, schema=schema, max_tokens=budget).text
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            last = text
+    raise JudgeError(f"no valid JSON from judge after {len(budgets)} attempt(s): {last[:200]!r}")
+
+
 class AnswerVerdict(BaseModel):
     abstained: bool
     correct: bool
@@ -117,7 +136,7 @@ def judge_answer(
         answer=answer,
     )
     messages = [{"role": "system", "content": ANSWER_SYSTEM}, {"role": "user", "content": prompt}]
-    raw = json.loads(llm.complete(messages, schema=ANSWER_SCHEMA).text)
+    raw = _structured(llm, messages, ANSWER_SCHEMA)
     supported = [bool(x) for x in raw["facts_supported"]]
     mismatch = len(supported) != len(facts)
     # A judge that returns the wrong number of fact verdicts is padded with False / truncated.
@@ -138,5 +157,5 @@ def judge_faithfulness(
         {"role": "system", "content": FAITHFUL_SYSTEM},
         {"role": "user", "content": prompt},
     ]
-    raw = json.loads(llm.complete(messages, schema=FAITHFUL_SCHEMA).text)
+    raw = _structured(llm, messages, FAITHFUL_SCHEMA)
     return FaithfulnessVerdict(claims=raw["claims"])

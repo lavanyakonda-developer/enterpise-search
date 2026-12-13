@@ -18,7 +18,7 @@ from entsearch.config import ExperimentConfig
 from entsearch.index.embed import Embedder
 from entsearch.index.qdrant_store import create_collection, upsert_chunks
 from entsearch.index.sparse import doc_vector, tokenize
-from entsearch.ingest.chunkers import fixed_size_chunks
+from entsearch.ingest.chunkers import CHUNKERS
 from entsearch.ingest.corpus import load_paths
 from entsearch.ingest.loaders import iter_documents
 from entsearch.models import Chunk
@@ -30,12 +30,12 @@ def chunk_corpus(cfg: ExperimentConfig, embedder: Embedder, out: Path) -> tuple[
     paths = load_paths(Path("data/corpora") / corpus.name / "paths.txt")
     n = total_tokens = 0
     with out.open("w") as fh:
+        chunker = CHUNKERS[cfg.chunker.strategy]
+        ch = cfg.chunker
         for doc in iter_documents(corpus.release_zip, paths):
-            for chunk in fixed_size_chunks(
-                doc, embedder.token_offsets, cfg.chunker.size, cfg.chunker.overlap
-            ):
+            for chunk in chunker(doc, embedder.token_offsets, ch.size, ch.overlap, ch.header):
                 fh.write(chunk.model_dump_json() + "\n")
-                total_tokens += len(tokenize(chunk.text))
+                total_tokens += len(tokenize(chunk.search_text))
                 n += 1
     return n, total_tokens / n
 
@@ -65,8 +65,10 @@ def main() -> None:
 
     def flush() -> None:
         nonlocal done
-        dense = embedder.embed_passages([c.text for c in batch])
-        sparse = [doc_vector(tokenize(c.text), avgdl, cfg.sparse.k1, cfg.sparse.b) for c in batch]
+        dense = embedder.embed_passages([c.search_text for c in batch])
+        sparse = [
+            doc_vector(tokenize(c.search_text), avgdl, cfg.sparse.k1, cfg.sparse.b) for c in batch
+        ]
         upsert_chunks(client, cfg.collection, batch, dense, sparse)
         done += len(batch)
         batch.clear()

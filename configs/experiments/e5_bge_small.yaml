@@ -1,0 +1,7 @@
+# Cheaper embedding model on the winning chunking + retriever (E2b): is the quality loss worth
+# ~3x faster embedding?
+base: e2b_structured_header.yaml
+name: e5_bge_small
+embedder:
+  model: BAAI/bge-small-en-v1.5
+  short_name: bge-small

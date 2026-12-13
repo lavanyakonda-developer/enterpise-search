@@ -14,7 +14,7 @@ from pathlib import Path
 
 from entsearch.config import ExperimentConfig
 from entsearch.eval.dataset import EvalQuestion, load_split
-from entsearch.eval.judge import judge_answer, judge_faithfulness
+from entsearch.eval.judge import JudgeError, judge_answer, judge_faithfulness
 from entsearch.eval.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 from entsearch.eval.records import (
     EvalRecord,
@@ -51,16 +51,23 @@ def evaluate(q: EvalQuestion, pipe: Pipeline, judge: OllamaChat | None, ks: list
         return record
 
     ans = pipe.answer(q.question)
-    verdict = judge_answer(judge, q.question, q.gold_answer, q.answer_facts, ans.answer_text)
-    faithful = judge_faithfulness(judge, ans.answer_text, ans.retrieved)
+    answered = {
+        "answer": ans.answer_text,
+        "context_chunk_ids": [rc.chunk.chunk_id for rc in ans.retrieved],
+        "answer_ms": ans.latency_ms["total"],
+        "answer_cached": ans.cached,
+        "prompt_tokens": ans.prompt_tokens,
+        "completion_tokens": ans.completion_tokens,
+    }
+    try:
+        verdict = judge_answer(judge, q.question, q.gold_answer, q.answer_facts, ans.answer_text)
+        faithful = judge_faithfulness(judge, ans.answer_text, ans.retrieved)
+    except JudgeError as err:
+        print(f"judge error on {q.question_id}: {err}", flush=True)
+        return record.model_copy(update={**answered, "judge_error": str(err)})
     return record.model_copy(
         update={
-            "answer": ans.answer_text,
-            "context_chunk_ids": [rc.chunk.chunk_id for rc in ans.retrieved],
-            "answer_ms": ans.latency_ms["total"],
-            "answer_cached": ans.cached,
-            "prompt_tokens": ans.prompt_tokens,
-            "completion_tokens": ans.completion_tokens,
+            **answered,
             "abstained": verdict.abstained,
             "correct": verdict.correct,
             "completeness": verdict.completeness,
@@ -88,7 +95,14 @@ def table(rows: dict[str, dict], cols: list[str]) -> str:
 def markdown(report: dict) -> str:
     ks = report["config"]["eval"]["retrieval_ks"]
     rcols = ["n"] + [f"recall@{k}" for k in ks] + ["mrr", "ndcg@10"]
-    gcols = ["n_judged", "correctness", "completeness", "benchmark_score", "faithfulness"]
+    gcols = [
+        "n_judged",
+        "n_judge_errors",
+        "correctness",
+        "completeness",
+        "benchmark_score",
+        "faithfulness",
+    ]
     parts = [
         f"# {report['experiment']} · {report['split']} · {report['mode']}",
         f"{report['created_utc']} · collection `{report['collection']}`",

@@ -48,6 +48,12 @@ class Chunk(BaseModel):
     chunk_strategy: str
     token_count: int
     metadata: dict[str, str] = Field(default_factory=dict)
+    header: str = ""  # context prepended for embedding, BM25 and reranking; not part of `text`
+
+    @property
+    def search_text(self) -> str:
+        """What retrieval models see: header plus the exact source slice."""
+        return f"{self.header}\n{self.text}" if self.header else self.text
 
 
 class RetrievedChunk(BaseModel):

@@ -1,0 +1,5 @@
+# Chunking: fixed 510/64 windows plus a "source | folder | title" header, best retriever (E4).
+base: e4_hybrid_rerank.yaml
+name: e2a_fixed_header
+chunker:
+  header: true

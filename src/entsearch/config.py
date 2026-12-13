@@ -31,13 +31,14 @@ def load_with_base(path: Path) -> dict:
 
 
 class ChunkerConfig(BaseModel):
-    strategy: Literal["fixed"] = "fixed"
+    strategy: Literal["fixed", "structured"] = "fixed"
     size: int
-    overlap: int
+    overlap: int  # fixed windows; structured uses it only inside an over-long unit
+    header: bool = False
 
     @property
     def name(self) -> str:
-        return f"{self.strategy}_{self.size}_{self.overlap}"
+        return f"{self.strategy}_{self.size}_{self.overlap}" + ("_h" if self.header else "")
 
 
 class EmbedderConfig(BaseModel):
@@ -55,6 +56,13 @@ class SparseConfig(BaseModel):
     b: float = 0.75
 
 
+class RerankConfig(BaseModel):
+    model: str
+    depth: int = 40  # fused chunks sent to the cross-encoder
+    device: str = "mps"
+    batch_size: int = 16
+
+
 class RetrieverConfig(BaseModel):
     mode: Literal["dense", "bm25", "hybrid"] = "dense"
     k: int  # chunks handed to the generator
@@ -62,6 +70,7 @@ class RetrieverConfig(BaseModel):
     rrf_k: int = 60
     dense_exact: bool = False  # brute-force dense search instead of approximate HNSW
     hnsw_ef: int | None = None  # HNSW search width when not exact; None = Qdrant default
+    rerank: RerankConfig | None = None
 
 
 class GeneratorConfig(BaseModel):
@@ -72,6 +81,7 @@ class GeneratorConfig(BaseModel):
     max_tokens: int = 512
     num_ctx: int = 8192  # context window; five 510-token chunks plus prompt fit comfortably
     think: bool = False  # reasoning mode, for models that support it
+    retry_max_tokens: int | None = None  # one retry with this budget if output comes back empty
 
 
 class EvalConfig(BaseModel):

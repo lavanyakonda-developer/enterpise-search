@@ -1,0 +1,7 @@
+# Hybrid RRF candidates reranked by a cross-encoder; top k chunks go to the generator.
+base: e3_hybrid_rrf.yaml
+name: e4_hybrid_rerank
+retriever:
+  rerank:
+    model: BAAI/bge-reranker-v2-m3
+    depth: 40

@@ -31,6 +31,7 @@ class EvalRecord(BaseModel):
     facts_count_mismatch: bool | None = None
     faithfulness: float | None = None
     unsupported_claims: list[str] = []
+    judge_error: str | None = None  # judge failed; this record is excluded from judged metrics
 
     @property
     def benchmark_score(self) -> float | None:
@@ -66,13 +67,15 @@ def breakdown(records: list[EvalRecord], by: str) -> dict[str, dict]:
 
 def generation_summary(records: list[EvalRecord]) -> dict[str, float | int | None]:
     judged = [r for r in records if r.correct is not None]
+    errors = sum(r.judge_error is not None for r in records)
     if not judged:
-        return {}
+        return {"n_judge_errors": errors} if errors else {}
     unanswerable = [r for r in judged if r.question_type == "info_not_found"]
     answerable = [r for r in judged if r.question_type != "info_not_found"]
     abstained = [r for r in judged if r.abstained]
     return {
         "n_judged": len(judged),
+        "n_judge_errors": errors,
         "correctness": _avg([float(r.correct) for r in judged]),
         "completeness": _avg([r.completeness for r in judged]),
         "benchmark_score": _avg([r.benchmark_score for r in judged]),

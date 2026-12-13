@@ -23,6 +23,7 @@ class LLMResult(BaseModel):
     text: str
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    done_reason: str | None = None  # "length" means the token budget ran out
     cached: bool = False
     latency_ms: float = 0.0
 
@@ -60,7 +61,12 @@ class OllamaChat:
         self.cache = LLMCache(cache_dir / "ollama_v2.sqlite")
         self.http = httpx.Client(base_url=config.base_url, timeout=900)
 
-    def request(self, messages: list[dict[str, str]], schema: dict | None = None) -> dict:
+    def request(
+        self,
+        messages: list[dict[str, str]],
+        schema: dict | None = None,
+        max_tokens: int | None = None,
+    ) -> dict:
         req = {
             "model": self.config.model,
             "messages": messages,
@@ -68,7 +74,7 @@ class OllamaChat:
             "think": self.config.think,
             "options": {
                 "temperature": self.config.temperature,
-                "num_predict": self.config.max_tokens,
+                "num_predict": max_tokens or self.config.max_tokens,
                 "num_ctx": self.config.num_ctx,
                 "seed": 0,
             },
@@ -77,8 +83,14 @@ class OllamaChat:
             req["format"] = schema
         return req
 
-    def complete(self, messages: list[dict[str, str]], schema: dict | None = None) -> LLMResult:
-        req = self.request(messages, schema)
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        schema: dict | None = None,
+        max_tokens: int | None = None,
+    ) -> LLMResult:
+        """Generate (or read from cache). Empty outputs are returned but never cached."""
+        req = self.request(messages, schema, max_tokens)
         key = self.cache.key(req)
         cached = self.cache.get(key)
         if cached is not None:
@@ -91,7 +103,9 @@ class OllamaChat:
             text=body["message"]["content"].strip(),
             prompt_tokens=body.get("prompt_eval_count"),
             completion_tokens=body.get("eval_count"),
+            done_reason=body.get("done_reason"),
             latency_ms=round((time.perf_counter() - start) * 1000, 1),
         )
-        self.cache.put(key, result)
+        if result.text:
+            self.cache.put(key, result)
         return result

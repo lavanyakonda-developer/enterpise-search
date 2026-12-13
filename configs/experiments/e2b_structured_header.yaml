@@ -1,0 +1,7 @@
+# Chunking: split at source structure (speakers, messages, headings, sections), pack to 510
+# tokens, plus header; best retriever (E4).
+base: e4_hybrid_rerank.yaml
+name: e2b_structured_header
+chunker:
+  strategy: structured
+  header: true
