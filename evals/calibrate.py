@@ -15,6 +15,7 @@ import random
 from pathlib import Path
 
 from entsearch.eval.dataset import load_split
+from entsearch.eval.grades import parse_facts
 from entsearch.eval.metrics import cohen_kappa
 
 FIELDS = [
@@ -63,7 +64,8 @@ def export(result: Path, evalset_dir: Path, out: Path, n: int, seed: int) -> Non
             )
     print(f"wrote {len(picked)} rows to {out}")
     print("Fill your_correct and your_abstained with y/n.")
-    print("Optional: your_facts_supported as fact numbers, e.g. 1,3.")
+    print("Optional: your_facts_supported as fact numbers, e.g. 1,3, or none.")
+    print("Leave it blank only to skip fact grading for that row.")
 
 
 def yes(value: str) -> bool:
@@ -89,12 +91,13 @@ def agree(grades: Path, result: Path) -> None:
                 r["question_id"] for r, a, b in zip(rows, mine, judge, strict=True) if a != b
             ],
         }
-    fact_rows = [r for r in rows if r["your_facts_supported"].strip()]
+    fact_rows = [
+        (r, listed) for r in rows if (listed := parse_facts(r["your_facts_supported"])) is not None
+    ]
     if fact_rows:
         mine_f, judge_f = [], []
-        for r in fact_rows:
+        for r, listed in fact_rows:
             supported = records[r["question_id"]]["facts_supported"]
-            listed = {int(x) for x in r["your_facts_supported"].replace(" ", "").split(",") if x}
             mine_f += [i in listed for i in range(1, len(supported) + 1)]
             judge_f += supported
         report["facts"] = {
