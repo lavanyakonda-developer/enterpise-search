@@ -81,7 +81,7 @@ class GeneratorConfig(BaseModel):
     max_tokens: int = 512
     num_ctx: int = 8192  # context window; five 510-token chunks plus prompt fit comfortably
     think: bool = False  # reasoning mode, for models that support it
-    retry_max_tokens: int | None = None  # one retry with this budget if output comes back empty
+    retry_without_thinking: bool = False  # one retry with reasoning off if output comes back empty
 
 
 class EvalConfig(BaseModel):

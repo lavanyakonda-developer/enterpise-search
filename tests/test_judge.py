@@ -6,20 +6,26 @@ from entsearch.generate.llm import LLMResult
 
 
 class FakeLLM:
-    def __init__(self, outputs: list[str], retry: int | None = 12288):
-        self.config = GeneratorConfig(model="m", max_tokens=10, retry_max_tokens=retry)
+    def __init__(self, outputs: list[str], think: bool = True, retry: bool = True):
+        self.config = GeneratorConfig(model="m", think=think, retry_without_thinking=retry)
         self.outputs = outputs
-        self.budgets: list[int | None] = []
+        self.think_args: list[bool | None] = []
 
-    def complete(self, messages, schema=None, max_tokens=None):
-        self.budgets.append(max_tokens)
+    def complete(self, messages, schema=None, think=None):
+        self.think_args.append(think)
         return LLMResult(text=self.outputs.pop(0))
 
 
-def test_retries_once_with_the_larger_budget():
+def test_first_attempt_success_is_not_flagged():
+    llm = FakeLLM(['{"ok": true}'])
+    assert _structured(llm, [], {}) == ({"ok": True}, False)
+    assert llm.think_args == [None]
+
+
+def test_retries_once_with_reasoning_off_and_flags_it():
     llm = FakeLLM(["", '{"ok": true}'])
-    assert _structured(llm, [], {}) == {"ok": True}
-    assert llm.budgets == [None, 12288]
+    assert _structured(llm, [], {}) == ({"ok": True}, True)
+    assert llm.think_args == [None, False]
 
 
 def test_raises_after_retry_fails():
@@ -27,8 +33,9 @@ def test_raises_after_retry_fails():
         _structured(FakeLLM(["", ""]), [], {})
 
 
-def test_no_retry_without_a_retry_budget():
-    llm = FakeLLM([""], retry=None)
+@pytest.mark.parametrize("think,retry", [(True, False), (False, True)])
+def test_no_retry_when_disabled_or_reasoning_already_off(think, retry):
+    llm = FakeLLM([""], think=think, retry=retry)
     with pytest.raises(JudgeError):
         _structured(llm, [], {})
-    assert llm.budgets == [None]
+    assert llm.think_args == [None]

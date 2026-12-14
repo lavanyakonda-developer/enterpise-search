@@ -65,16 +65,16 @@ class OllamaChat:
         self,
         messages: list[dict[str, str]],
         schema: dict | None = None,
-        max_tokens: int | None = None,
+        think: bool | None = None,
     ) -> dict:
         req = {
             "model": self.config.model,
             "messages": messages,
             "stream": False,
-            "think": self.config.think,
+            "think": self.config.think if think is None else think,
             "options": {
                 "temperature": self.config.temperature,
-                "num_predict": max_tokens or self.config.max_tokens,
+                "num_predict": self.config.max_tokens,
                 "num_ctx": self.config.num_ctx,
                 "seed": 0,
             },
@@ -87,10 +87,10 @@ class OllamaChat:
         self,
         messages: list[dict[str, str]],
         schema: dict | None = None,
-        max_tokens: int | None = None,
+        think: bool | None = None,
     ) -> LLMResult:
         """Generate (or read from cache). Empty outputs are returned but never cached."""
-        req = self.request(messages, schema, max_tokens)
+        req = self.request(messages, schema, think)
         key = self.cache.key(req)
         cached = self.cache.get(key)
         if cached is not None:

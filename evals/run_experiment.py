@@ -75,6 +75,7 @@ def evaluate(q: EvalQuestion, pipe: Pipeline, judge: OllamaChat | None, ks: list
             "facts_count_mismatch": verdict.facts_count_mismatch,
             "faithfulness": faithful.score,
             "unsupported_claims": [c["claim"] for c in faithful.claims if not c["supported"]],
+            "judge_no_think": verdict.no_think_retry or faithful.no_think_retry,
         }
     )
 
@@ -98,6 +99,7 @@ def markdown(report: dict) -> str:
     gcols = [
         "n_judged",
         "n_judge_errors",
+        "n_judge_no_think",
         "correctness",
         "completeness",
         "benchmark_score",

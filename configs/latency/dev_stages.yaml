@@ -1,0 +1,18 @@
+# Cold retrieval latency per pipeline stage, all on the structured+header collection.
+# Query-embedding and rerank caches are bypassed, so every query pays full cost.
+base_config: ../experiments/e2b_structured_header.yaml
+split: dev
+questions: 30
+warmup: 3
+variants:
+  dense:
+    retriever: {mode: dense, rerank: null}
+  bm25:
+    retriever: {mode: bm25, rerank: null}
+  hybrid_rrf:
+    retriever: {mode: hybrid, rerank: null}
+  hybrid_rerank20:
+    retriever: {rerank: {depth: 20}}
+  hybrid_rerank40: {}
+  hybrid_rerank40_bge_small:
+    embedder: {model: BAAI/bge-small-en-v1.5, short_name: bge-small}

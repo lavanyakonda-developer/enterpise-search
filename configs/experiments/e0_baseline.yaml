@@ -28,5 +28,5 @@ eval:
     model: qwen3:8b   # differs from the generator, so no model grades its own answers
     think: true
     max_tokens: 4096  # includes reasoning tokens
-    retry_max_tokens: 12288  # used only when reasoning exhausts the first budget
+    retry_without_thinking: true  # one reasoning-off retry when reasoning exhausts the budget
     num_ctx: 16384

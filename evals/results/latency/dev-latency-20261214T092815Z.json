@@ -1,0 +1,94 @@
+{
+  "split": "dev",
+  "created_utc": "2026-12-14T09:28:15+00:00",
+  "config": {
+    "base_config": "../experiments/e2b_structured_header.yaml",
+    "split": "dev",
+    "questions": 30,
+    "warmup": 3,
+    "variants": {
+      "dense": {
+        "retriever": {
+          "mode": "dense",
+          "rerank": null
+        }
+      },
+      "bm25": {
+        "retriever": {
+          "mode": "bm25",
+          "rerank": null
+        }
+      },
+      "hybrid_rrf": {
+        "retriever": {
+          "mode": "hybrid",
+          "rerank": null
+        }
+      },
+      "hybrid_rerank20": {
+        "retriever": {
+          "rerank": {
+            "depth": 20
+          }
+        }
+      },
+      "hybrid_rerank40": {},
+      "hybrid_rerank40_bge_small": {
+        "embedder": {
+          "model": "BAAI/bge-small-en-v1.5",
+          "short_name": "bge-small"
+        }
+      }
+    }
+  },
+  "variants": {
+    "dense": {
+      "setup": "dense \u00b7 bge-base",
+      "collection": "dev50k__structured_510_64_h__bge-base",
+      "n": 27,
+      "p50_ms": 31.7,
+      "p95_ms": 153.5,
+      "max_ms": 156.0
+    },
+    "bm25": {
+      "setup": "bm25 \u00b7 bge-base",
+      "collection": "dev50k__structured_510_64_h__bge-base",
+      "n": 27,
+      "p50_ms": 3.7,
+      "p95_ms": 5.1,
+      "max_ms": 5.1
+    },
+    "hybrid_rrf": {
+      "setup": "hybrid \u00b7 bge-base",
+      "collection": "dev50k__structured_510_64_h__bge-base",
+      "n": 27,
+      "p50_ms": 38.1,
+      "p95_ms": 41.5,
+      "max_ms": 42.1
+    },
+    "hybrid_rerank20": {
+      "setup": "hybrid + rerank@20 \u00b7 bge-base",
+      "collection": "dev50k__structured_510_64_h__bge-base",
+      "n": 27,
+      "p50_ms": 1893.4,
+      "p95_ms": 2029.8,
+      "max_ms": 2077.5
+    },
+    "hybrid_rerank40": {
+      "setup": "hybrid + rerank@40 \u00b7 bge-base",
+      "collection": "dev50k__structured_510_64_h__bge-base",
+      "n": 27,
+      "p50_ms": 3667.4,
+      "p95_ms": 3833.4,
+      "max_ms": 3942.7
+    },
+    "hybrid_rerank40_bge_small": {
+      "setup": "hybrid + rerank@40 \u00b7 bge-small",
+      "collection": "dev50k__structured_510_64_h__bge-small",
+      "n": 27,
+      "p50_ms": 3683.2,
+      "p95_ms": 3923.5,
+      "max_ms": 3989.8
+    }
+  }
+}

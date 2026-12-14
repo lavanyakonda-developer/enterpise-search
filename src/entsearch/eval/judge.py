@@ -89,19 +89,23 @@ class JudgeError(RuntimeError):
     """The judge produced no usable JSON, even after the retry."""
 
 
-def _structured(llm: OllamaChat, messages: list[dict[str, str]], schema: dict) -> dict:
-    """JSON from the judge; one retry with a larger budget if reasoning used up the first."""
-    budgets = [None]
-    if llm.config.retry_max_tokens:
-        budgets.append(llm.config.retry_max_tokens)
+def _structured(llm: OllamaChat, messages: list[dict[str, str]], schema: dict) -> tuple[dict, bool]:
+    """JSON from the judge, and whether it came from the no-reasoning retry.
+
+    Reasoning can consume the whole token budget on answers with many facts to check, leaving
+    no JSON. When the config allows, the same request is retried once with reasoning off.
+    """
+    attempts = [None]
+    if llm.config.retry_without_thinking and llm.config.think:
+        attempts.append(False)
     last = ""
-    for budget in budgets:
-        text = llm.complete(messages, schema=schema, max_tokens=budget).text
+    for think in attempts:
+        text = llm.complete(messages, schema=schema, think=think).text
         try:
-            return json.loads(text)
+            return json.loads(text), think is False
         except json.JSONDecodeError:
             last = text
-    raise JudgeError(f"no valid JSON from judge after {len(budgets)} attempt(s): {last[:200]!r}")
+    raise JudgeError(f"no valid JSON from judge after {len(attempts)} attempt(s): {last[:200]!r}")
 
 
 class AnswerVerdict(BaseModel):
@@ -109,6 +113,7 @@ class AnswerVerdict(BaseModel):
     correct: bool
     facts_supported: list[bool]
     facts_count_mismatch: bool = False
+    no_think_retry: bool = False  # graded by the reasoning-off retry
 
     @property
     def completeness(self) -> float:
@@ -117,6 +122,7 @@ class AnswerVerdict(BaseModel):
 
 class FaithfulnessVerdict(BaseModel):
     claims: list[dict]
+    no_think_retry: bool = False
 
     @property
     def score(self) -> float | None:
@@ -136,7 +142,7 @@ def judge_answer(
         answer=answer,
     )
     messages = [{"role": "system", "content": ANSWER_SYSTEM}, {"role": "user", "content": prompt}]
-    raw = _structured(llm, messages, ANSWER_SCHEMA)
+    raw, retried = _structured(llm, messages, ANSWER_SCHEMA)
     supported = [bool(x) for x in raw["facts_supported"]]
     mismatch = len(supported) != len(facts)
     # A judge that returns the wrong number of fact verdicts is padded with False / truncated.
@@ -146,6 +152,7 @@ def judge_answer(
         correct=raw["correct"],
         facts_supported=supported,
         facts_count_mismatch=mismatch,
+        no_think_retry=retried,
     )
 
 
@@ -157,5 +164,5 @@ def judge_faithfulness(
         {"role": "system", "content": FAITHFUL_SYSTEM},
         {"role": "user", "content": prompt},
     ]
-    raw = _structured(llm, messages, FAITHFUL_SCHEMA)
-    return FaithfulnessVerdict(claims=raw["claims"])
+    raw, retried = _structured(llm, messages, FAITHFUL_SCHEMA)
+    return FaithfulnessVerdict(claims=raw["claims"], no_think_retry=retried)

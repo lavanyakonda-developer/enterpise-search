@@ -1,7 +1,9 @@
 """Collect the latest result per experiment and split into one comparison table.
 
-Writes evals/results/SUMMARY-<split>.md: retrieval metrics, plus generation metrics and
-latency where a full run exists.
+Writes evals/results/SUMMARY-<split>.md: retrieval metrics per experiment, generation
+metrics where a full run exists, and the latest cold-latency table (evals/latency.py).
+Per-experiment retrieval timings are not shown: they depend on what the rerank and
+embedding caches already held, so only the cold measurement is comparable.
 """
 
 from __future__ import annotations
@@ -12,14 +14,26 @@ from pathlib import Path
 
 RETRIEVAL = ["recall@5", "recall@10", "recall@20", "mrr", "ndcg@10"]
 GENERATION = ["correctness", "completeness", "benchmark_score", "faithfulness"]
+# Settings that change what is retrieved; judge or generator changes do not.
+RETRIEVAL_KEYS = ["corpus_config", "chunker", "embedder", "sparse", "retriever"]
 
 
-def latest(results: Path, split: str, mode: str) -> dict[str, dict]:
-    found: dict[str, dict] = {}
+def runs(results: Path, split: str, mode: str) -> dict[str, list[dict]]:
+    """All reports per experiment, oldest first (file names sort by timestamp)."""
+    found: dict[str, list[dict]] = {}
     for path in sorted(results.glob(f"*/{split}-{mode}-*.json")):
         report = json.loads(path.read_text())
-        found[report["experiment"]] = report  # sorted by timestamp, so the last one wins
+        found.setdefault(report["experiment"], []).append(report)
     return found
+
+
+def retrieval_setup(report: dict) -> dict:
+    cfg = report["config"]
+    setup = {k: cfg.get(k) for k in RETRIEVAL_KEYS}
+    rr = setup["retriever"]
+    # k only sets how many chunks reach the generator; retrieval metrics use their own ks.
+    setup["retriever"] = {k: v for k, v in rr.items() if k != "k"}
+    return setup
 
 
 def describe(cfg: dict) -> str:
@@ -29,6 +43,7 @@ def describe(cfg: dict) -> str:
     parts.append(r["mode"] + (" exact" if r.get("dense_exact") and r["mode"] != "bm25" else ""))
     if r.get("rerank"):
         parts.append(f"rerank {r['rerank']['model'].split('/')[-1]} @{r['rerank']['depth']}")
+    parts.append(f"k={r['k']}")
     return " · ".join(parts)
 
 
@@ -42,10 +57,9 @@ def main() -> None:
     parser.add_argument("--split", default="dev")
     args = parser.parse_args()
 
-    retrieval = latest(args.results, args.split, "retrieval")
-    full = latest(args.results, args.split, "full")
-    names = sorted(set(retrieval) | set(full))
-    cols = RETRIEVAL + ["retrieve_ms_p50"] + GENERATION + ["answer_ms_p50"]
+    retrieval = runs(args.results, args.split, "retrieval")
+    full = runs(args.results, args.split, "full")
+    cols = RETRIEVAL + GENERATION + ["answer_ms_p50", "prompt_tokens_mean"]
     lines = [
         f"# Experiments · {args.split}",
         "",
@@ -53,25 +67,36 @@ def main() -> None:
         "|---|---|" + "---|" * len(cols),
     ]
     notes = []
-    for name in names:
-        rep = full.get(name) or retrieval[name]
+    for name in sorted(set(retrieval) | set(full)):
+        last_full = full[name][-1] if name in full else None
+        rep = last_full or retrieval[name][-1]
         label = name
-        if name in full and name in retrieval:
-            a = {k: v for k, v in full[name]["config"].items() if k != "eval"}
-            b = {k: v for k, v in retrieval[name]["config"].items() if k != "eval"}
-            if a != b:
+        if last_full and name in retrieval:
+            if retrieval_setup(last_full) != retrieval_setup(retrieval[name][-1]):
                 label = f"{name} †"
                 notes.append(
-                    f"† {name}: generation columns come from an earlier full run whose config "
-                    "differs from the retrieval run; rerun `make eval` to align them."
+                    f"† {name}: generation columns come from a full run whose retrieval setup "
+                    "differs from the retrieval-only run; rerun the full eval to align them."
                 )
-        ret = (retrieval.get(name) or rep)["retrieval"]
-        row = {**ret, **rep.get("generation", {}), **rep["system"]}
-        if name in retrieval:
-            row["retrieve_ms_p50"] = retrieval[name]["system"]["retrieve_ms_p50"]
+        row = {**(retrieval[name][-1] if name in retrieval else rep)["retrieval"]}
+        if last_full:
+            row |= last_full["generation"]
+            row["prompt_tokens_mean"] = last_full["system"].get("prompt_tokens_mean")
+            # Latest full run that generated answers rather than reading them from cache.
+            fresh = [r for r in full[name] if r["system"].get("n_uncached_answers")]
+            if fresh:
+                row["answer_ms_p50"] = fresh[-1]["system"].get("answer_ms_p50")
         cells = " | ".join(fmt(row.get(c)) for c in cols)
         lines.append(f"| {label} | {describe(rep['config'])} | {cells} |")
+    lines += [
+        "",
+        "answer_ms_p50: generation latency from the latest run with uncached answers; "
+        "it excludes cold reranking (see below).",
+    ]
     lines += [""] + notes if notes else []
+    latency = sorted((args.results / "latency").glob(f"{args.split}-latency-*.md"))
+    if latency:
+        lines += ["", "#" + latency[-1].read_text().strip()]
     out = args.results / f"SUMMARY-{args.split}.md"
     out.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

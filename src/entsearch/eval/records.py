@@ -32,6 +32,7 @@ class EvalRecord(BaseModel):
     faithfulness: float | None = None
     unsupported_claims: list[str] = []
     judge_error: str | None = None  # judge failed; this record is excluded from judged metrics
+    judge_no_think: bool = False  # at least one verdict came from the reasoning-off retry
 
     @property
     def benchmark_score(self) -> float | None:
@@ -76,6 +77,7 @@ def generation_summary(records: list[EvalRecord]) -> dict[str, float | int | Non
     return {
         "n_judged": len(judged),
         "n_judge_errors": errors,
+        "n_judge_no_think": sum(r.judge_no_think for r in judged),
         "correctness": _avg([float(r.correct) for r in judged]),
         "completeness": _avg([r.completeness for r in judged]),
         "benchmark_score": _avg([r.benchmark_score for r in judged]),
