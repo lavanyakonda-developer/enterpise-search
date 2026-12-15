@@ -74,3 +74,36 @@ class BaselineAnswer(BaseModel):
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     cached: bool = False  # generation served from the disk cache
+
+
+class Claim(BaseModel):
+    """One factual statement of an answer and the passages (1-based, as numbered in the prompt)
+    that support it."""
+
+    text: str
+    citations: list[int]
+
+
+class CitationCheck(BaseModel):
+    """What the citation validator found and did."""
+
+    retried: bool = False
+    first_problems: list[str] = []  # problems in the first attempt (empty: no retry needed)
+    final_problems: list[str] = []  # problems left after the retry
+    dropped_claims: list[str] = []  # claims removed because no valid citation remained
+
+
+class CitedAnswer(BaseModel):
+    """Answer as cited claims; answer_text is the rendered form with [n] markers."""
+
+    question: str
+    abstained: bool  # the model says the passages do not (fully) answer the question
+    claims: list[Claim]
+    answer_text: str
+    retrieved: list[RetrievedChunk]
+    model: str
+    latency_ms: dict[str, float]
+    check: CitationCheck
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    cached: bool = False

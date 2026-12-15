@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from entsearch.generate.llm import OllamaChat
 from entsearch.generate.prompts import format_context
-from entsearch.models import RetrievedChunk
+from entsearch.models import Claim, RetrievedChunk
 
 ANSWER_SYSTEM = (
     "You grade answers from a company search assistant against a reference answer. "
@@ -166,3 +166,106 @@ def judge_faithfulness(
     ]
     raw, retried = _structured(llm, messages, FAITHFUL_SCHEMA)
     return FaithfulnessVerdict(claims=raw["claims"], no_think_retry=retried)
+
+
+CITATION_SYSTEM = (
+    "You check whether the passages an answer cites support its claims. "
+    "Use only the passages, not outside knowledge."
+)
+
+CITATION_TEMPLATE = """Cited passages:
+
+{passages}
+
+Claims:
+{claims}
+
+Judge every pair below. Each pair is one claim and one passage it cites:
+{pairs}
+
+Return JSON with:
+- pairs: one entry per pair above, with its claim and passage numbers, and relevant: true if \
+that passage on its own states at least part of the claim.
+- claims: one entry per claim, with its claim number, and supported: true if the passages it \
+cites, taken together, fully support the claim."""
+
+CITATION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "pairs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "claim": {"type": "integer"},
+                    "passage": {"type": "integer"},
+                    "relevant": {"type": "boolean"},
+                },
+                "required": ["claim", "passage", "relevant"],
+            },
+        },
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "claim": {"type": "integer"},
+                    "supported": {"type": "boolean"},
+                },
+                "required": ["claim", "supported"],
+            },
+        },
+    },
+    "required": ["pairs", "claims"],
+}
+
+
+class CitationVerdict(BaseModel):
+    claims_supported: list[bool]  # per claim: its citations together fully support it
+    citations_relevant: list[list[bool]]  # per claim, per citation: supports part of the claim
+    count_mismatch: bool = False
+    no_think_retry: bool = False
+
+
+def judge_citations(
+    llm: OllamaChat, claims: list[Claim], passages: list[RetrievedChunk]
+) -> CitationVerdict:
+    """Citation recall (claim level) and precision (per cited passage) for one answer.
+
+    Verdicts are matched to (claim, passage) by the numbers the judge returns, not by list
+    position; a pair or claim the judge leaves out counts as unsupported and sets
+    count_mismatch.
+    """
+    if not claims:
+        return CitationVerdict(claims_supported=[], citations_relevant=[])
+    cited = sorted({n for c in claims for n in c.citations})
+    passage_text = "\n\n".join(
+        f"[{n}] source={passages[n - 1].chunk.source}\n{passages[n - 1].chunk.text}" for n in cited
+    )
+    claim_text = "\n".join(f"{i}. {c.text}" for i, c in enumerate(claims, 1))
+    pair_text = "\n".join(
+        f"- claim {i}, passage {n}" for i, c in enumerate(claims, 1) for n in c.citations
+    )
+    prompt = CITATION_TEMPLATE.format(passages=passage_text, claims=claim_text, pairs=pair_text)
+    messages = [
+        {"role": "system", "content": CITATION_SYSTEM},
+        {"role": "user", "content": prompt},
+    ]
+    raw, retried = _structured(llm, messages, CITATION_SCHEMA)
+    pair_verdicts = {
+        (p.get("claim"), p.get("passage")): bool(p.get("relevant")) for p in raw.get("pairs", [])
+    }
+    claim_verdicts = {c.get("claim"): bool(c.get("supported")) for c in raw.get("claims", [])}
+    expected_pairs = {(i, n) for i, c in enumerate(claims, 1) for n in c.citations}
+    mismatch = set(pair_verdicts) != expected_pairs or set(claim_verdicts) != set(
+        range(1, len(claims) + 1)
+    )
+    relevant = [
+        [pair_verdicts.get((i, n), False) for n in c.citations] for i, c in enumerate(claims, 1)
+    ]
+    return CitationVerdict(
+        claims_supported=[claim_verdicts.get(i, False) for i in range(1, len(claims) + 1)],
+        citations_relevant=relevant,
+        count_mismatch=mismatch,
+        no_think_retry=retried,
+    )

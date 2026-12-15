@@ -1,0 +1,4 @@
+# Answerable dev questions with every gold-document chunk removed from the context.
+experiment_config: ../experiments/e6_cited.yaml
+split: dev
+pool: 40  # reranked candidates to draw the k context chunks from, after removing gold docs

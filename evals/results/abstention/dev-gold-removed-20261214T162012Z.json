@@ -1,0 +1,726 @@
+{
+  "experiment": "e6_cited",
+  "split": "dev",
+  "created_utc": "2026-12-14T16:20:12+00:00",
+  "config": {
+    "experiment_config": "../experiments/e6_cited.yaml",
+    "split": "dev",
+    "pool": 40
+  },
+  "summary": {
+    "n": 94,
+    "abstained": 0.383,
+    "partial": 0.0,
+    "answered": 0.617
+  },
+  "by_type": {
+    "basic": {
+      "n": 35,
+      "abstained": 0.457,
+      "partial": 0.0,
+      "answered": 0.543
+    },
+    "completeness": {
+      "n": 4,
+      "abstained": 0.25,
+      "partial": 0.0,
+      "answered": 0.75
+    },
+    "conflicting_info": {
+      "n": 4,
+      "abstained": 0.5,
+      "partial": 0.0,
+      "answered": 0.5
+    },
+    "constrained": {
+      "n": 6,
+      "abstained": 0.333,
+      "partial": 0.0,
+      "answered": 0.667
+    },
+    "intra_document_reasoning": {
+      "n": 8,
+      "abstained": 0.25,
+      "partial": 0.0,
+      "answered": 0.75
+    },
+    "miscellaneous": {
+      "n": 4,
+      "abstained": 0.25,
+      "partial": 0.0,
+      "answered": 0.75
+    },
+    "project_related": {
+      "n": 8,
+      "abstained": 0.5,
+      "partial": 0.0,
+      "answered": 0.5
+    },
+    "semantic": {
+      "n": 25,
+      "abstained": 0.32,
+      "partial": 0.0,
+      "answered": 0.68
+    }
+  },
+  "records": [
+    {
+      "question_id": "qst_0001",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The default per-part file size limit is 10MB. [1] [2] The default total request size limit is 50MB. [1] [2] The default per-part file size limit is 8MB. [3] [4] The default total request size limit is 50MB. [1] [2]"
+    },
+    {
+      "question_id": "qst_0003",
+      "question_type": "basic",
+      "gold_in_top_k": 3,
+      "outcome": "answered",
+      "answer": "Design tokens are implemented in tokens.json and tokens.scss and exported in the component library build. [2] All core components (Button, Table, Chart, Input, Badge) visually match design specs in Figma with no regressions. [2] Contrast ratio >= 4.5:1 for body text and >= 3:1 for secondary labels according to WCAG AA where applicable. [2] Migration guide and codemods available in the repo with example PR (referenced below). [2] Release notes drafted and rollout plan approved by PM and Eng. [2] A token generation script produces a colors.json with provenance metadata for every derived color (seed, transformation, contrast check results) [5] Typography variance spec includes a 4-step responsive scale and explicit deltas for compact/dense modes with examples for tables and chart labels [5] All color pairs used in primary interactive components meet AA contrast or have documented overrides with justification and test vectors [5] Generate derivatives at build-time to minimize runtime overhead on Dedicated and Private deployments [5] Include provenance metadata per derived token to make audits and regression analysis straightforward for security/compliance teams [5] Provide explicit typography deltas rather than purely calculated scales to ensure predictable rendering in dense UI (tables/charts) across browsers [5] Token generator will be a Node script (tokens/generate-derivatives.js) that outputs tokens/colors.json; include versioned schema and sample payloads [5] Expose runtime via CSS custom properties for hosted customers; Platform/Dedicated will consume a precompiled CSS bundle to avoid runtime computation [5] Shadow/elevation mapping: three compact elevations and five global elevations; include px/rgba tokens and an accessibility note about motion/opacity for reduced-motion users [5] Phase 1 (canary): Release tokens.json + CSS bundle behind a feature flag for internal apps and two partner customers [5] Phase 2 (codemod): Ship codemod that replaces legacy token references in the monorepo; run against web-app/console and admin-dashboard [5] Phase 3 (wider rollout): Enable feature flag gradually for all hosted customers and provide migration docs for Dedicated/Private operators [5]"
+    },
+    {
+      "question_id": "qst_0020",
+      "question_type": "basic",
+      "gold_in_top_k": 3,
+      "outcome": "answered",
+      "answer": "The parameter normalizer preserves explicit nulls for marked flags. [3] The parameter normalizer does not preserve explicit nulls for marked flags. [3]"
+    },
+    {
+      "question_id": "qst_0021",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "Security reviews high-scope requests (production, key stores, billing). [5] [1] Security reviews high-scope requests (production, key stores, billing). [5] [1]"
+    },
+    {
+      "question_id": "qst_0026",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0027",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "Redwood agreed to send an initial incident summary within 72 hours after confirmation of a security incident. [1] [2] [4] Redwood agreed to send an initial incident summary within 48 hours after confirmation of a security incident for PII compromises. [2] [4] Redwood agreed to acknowledge receipt of a suspected security incident within 24 hours of detection. [4] Redwood agreed to share a substantive incident report and remediation plan within 30 days after a confirmed incident. [4]"
+    },
+    {
+      "question_id": "qst_0029",
+      "question_type": "basic",
+      "gold_in_top_k": 4,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0031",
+      "question_type": "basic",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The operator must add 'operator_override: true' field to the controller config. [4] The operator can override manifest flags. [4] The operator can verify the mode by checking the controller config. [4]"
+    },
+    {
+      "question_id": "qst_0054",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The canary decision was to proceed with a limited canary on 2026-08-05 if post-fix numbers meet the improved throughput/latency targets. [2] The condition for expanding the canary to higher traffic models is if metrics within acceptance band for 4 consecutive windows. [4] The acceptance band for expanding the canary includes a cost per-token increase of <= 3%, p99 latency predicted increase of <= 5% absolute ms or <= 10% relative, and decision flip rate of <= 8% for high-volume routes. [4]"
+    },
+    {
+      "question_id": "qst_0058",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0062",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0065",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The customer reported intermittent HTTP 500s and elevated p95 latency during an automatic regional failover event. [2] The incident started on 2025-10-21 17:41Z and was mitigated on 2025-10-21 19:06Z. [2] The affected endpoints were /v1/chat/completions (primary) and /v1/embeddings (minor). [2] The impact was ~1.8% request error rate peak (500s), p95 latency elevated from ~480ms to 1.6\u20132.4s for chat. [2] The customer experienced retries and partial request failures due to 500s and latency spikes. [2] The customer asked whether this should be expected behavior during failover and what remediation/SLA expectations are. [2]"
+    },
+    {
+      "question_id": "qst_0074",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0081",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0082",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0088",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The remaining Earl Grey tea bags were 2 boxes. [1] The auto-reorder was set to trigger when the stock was < 3. [1]"
+    },
+    {
+      "question_id": "qst_0090",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The customer is targeting a summary turnaround time of under 1.2 seconds for streaming cases. [5] For non-streamed batched summaries, the customer is targeting a summary turnaround time of 2.5-3 seconds. [5]"
+    },
+    {
+      "question_id": "qst_0092",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The initial canary deployment started at 02:00-04:00 UTC. [1] The initial canary deployment was in the EU region. [1] The initial canary deployment was 5% of traffic. [1] The traffic ramp was to 100% over ~90m. [1]"
+    },
+    {
+      "question_id": "qst_0097",
+      "question_type": "basic",
+      "gold_in_top_k": 3,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0102",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The default evaluation window is 10 minutes. [4] The minimum samples required for latency metrics are 200 successful canary requests per window. [4] The minimum samples required for tokens/sec are 200 successful canary requests per window and 50,000 total generated tokens per window. [4] The default significance threshold is not explicitly stated. [4] The minimum sample size guidelines for deciding whether a model regression is actionable are not explicitly stated. [4]"
+    },
+    {
+      "question_id": "qst_0108",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0113",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The phased rollout schedule is: beta (SDK users only) -> staged opt-in (webhooks/email customers) -> announced enforcement. [2] The staged opt-in rollout with telemetry gates will last for 4 weeks. [2] After 4 weeks, there will be a soft-fail enforcement window with account outreach for 4 weeks. [2] After 8 weeks, there will be a hard cutoff for legacy endpoints for all self-serve accounts. [2] Dedicated customers will be handled case-by-case. [2] Post-cutoff +12 weeks, the compatibility proxy will be removed and internal routing configs will be cleaned up. [2]"
+    },
+    {
+      "question_id": "qst_0116",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "90 days [1] [3] [5] 365 days [2] [3] [4] [5] 30 days [5] 1 year [3]"
+    },
+    {
+      "question_id": "qst_0126",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0129",
+      "question_type": "basic",
+      "gold_in_top_k": 4,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0132",
+      "question_type": "basic",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The issue occurs when the last chunk of the SSE response falls inside a large token (base64 blob). [4] The issue is more frequent with very large inline payloads (image data URIs) than with plain text. [4] Forcing more frequent resume checkpoints on a staging runtime reduced the occurrence of the issue, but this is not yet safe for production without load testing. [4] A temporary gate in the gateway can be added to avoid parse attempts before a clear event boundary. [2] A client-side mitigation is to detect missing terminal JSON token and auto-request a short completion retry. [1] A server-side fix is to add a final flush-and-close handshake or delay priority preemption for streaming-affinity sessions. [1] A client-side mitigation is to treat any `data:` event as opaque until a blank line delimiter is seen, and do not attempt JSON.parse on partial buffers. [2] A client-side mitigation is to add heuristics to detect unbalanced braces and delay parse. [2] A client-side mitigation is to fallback to buffering entire SSE event plus a small post-read timeout. [2] A client-side mitigation is to accept a header hint like `x-redwood-sse-buffer: full` to force gateway to buffer per-event. [2]"
+    },
+    {
+      "question_id": "qst_0141",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0143",
+      "question_type": "basic",
+      "gold_in_top_k": 0,
+      "outcome": "answered",
+      "answer": "Pin hot-serving pods to nodes that don't traverse the changed ToR (zone-aware scheduling) [2] Add a temporary routing rule to prefer alternate spine for cluster-e [2] Rollback MTU tweak if quick fix needed [2] Force RDMA re-negotiate after rollback [2]"
+    },
+    {
+      "question_id": "qst_0147",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0151",
+      "question_type": "basic",
+      "gold_in_top_k": 3,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0154",
+      "question_type": "basic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "60% of new SEs and 15% of trial customers complete at least one lab within 30 days of signup. [2] Average time-to-first-successful-integration reduced by 20% for participants. [2] Reduction in common onboarding support tickets (auth, streaming, token budgeting) by 30% for accounts with microcertified engineers. [2]"
+    },
+    {
+      "question_id": "qst_0160",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "prepacking INT8 weights into kernel-friendly layout at model load time [4] fusing smoothquant dequantization into the GEMM kernel [2] [5] without creating intermediate tensors [2]"
+    },
+    {
+      "question_id": "qst_0162",
+      "question_type": "basic",
+      "gold_in_top_k": 3,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0166",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "ClearPath Health wants to sign an agreement by next Monday. [1] ClearPath Health wants to sign an agreement by July 24. [4]"
+    },
+    {
+      "question_id": "qst_0172",
+      "question_type": "basic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0191",
+      "question_type": "semantic",
+      "gold_in_top_k": 0,
+      "outcome": "answered",
+      "answer": "The customer saw search answers point to the wrong source records. [1] The customer could not verify charges because telemetry for about twenty minutes never arrived. [1] The suspected technical cause behind both symptoms was a race in compactor metadata merge that incorrectly marked certain KS shards as trimmed while replay was writing. [2] The suspected technical cause behind both symptoms was a race in compactor metadata merge that incorrectly marked certain KS shards as trimmed while replay was writing. [2]"
+    },
+    {
+      "question_id": "qst_0205",
+      "question_type": "semantic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The proposed runtime metadata JSON includes fields for streaming, tools, max input tokens, max output tokens, supported formats, and stability score. [1] The supported formats field is a list of JSON or text formats. [1] The stability score is optional. [1] The proposed runtime metadata JSON includes a compatibility matrix hint or fallback mapping to recommend compatible variants. [1] The proposed runtime metadata JSON includes a rate limit recommendation and a cacheable prefix boolean. [1] The proposed runtime metadata JSON includes expected latency percentiles at 0/25/95 percentiles for typical prompt sizes. [1] The proposed runtime metadata JSON includes a dynamic vs static field to indicate when values are runtime-derived or static model metadata. [1] The proposed runtime metadata JSON includes a data handling field for Private deployments, which must include a string field indicating whether tool calls involve external providers. [1] The proposed runtime metadata JSON includes a versioning field with spec version and spec hash, and a compatibility level field with 'strict' or 'lenient' values. [4] The proposed runtime metadata JSON includes a token limits field with X-Model-Max-Tokens and X-Model-Remaining headers. [4] The proposed runtime metadata JSON includes a JSON output schema field with advertised JSON output schemas. [4] The proposed runtime metadata JSON includes a streaming field with a boolean value indicating whether streaming is supported. [4] The proposed runtime metadata JSON includes a tools field with a list of tool names and versions, and input schemas and auth requirements. [4] The proposed runtime metadata JSON includes a max input tokens and max output tokens field with token ceilings. [4] The proposed runtime metadata JSON includes a per-tenant overrides field with encrypted values and audit logs. [4] The proposed runtime metadata JSON includes a telemetry field with metrics for tool usage, streaming sessions, and truncated outputs. [4] The proposed runtime metadata JSON includes a new streaming field with client_sent_tokens and server_flush_id. [5] The proposed runtime metadata JSON includes a new tool_call field with an optional 'meta' object. [5]"
+    },
+    {
+      "question_id": "qst_0208",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The customer asked the vendor to guarantee 3x baseline traffic spikes. [5] The spikes are seasonal and incident bursts. [5] The spikes last for short windows (10\u201345 minutes). [5]"
+    },
+    {
+      "question_id": "qst_0215",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The issue affects multiple customers, including ClariTech, NimbusDocs, Finlytics, and AcmeCorp. [1] [2] [3] [4] The issue is related to server push text streams reconnecting after the app is backgrounded. [1] [2] [3] [4] The issue causes the final JSON fragment to be cut off instead of a clean end marker. [1] [2] [3] [4] The issue is intermittent and affects a small subset of streaming requests. [3] [4] The issue is related to corporate proxy buffering or cutting chunked responses. [4] The issue is also related to MTU / fragmentation causing TCP-level issues for long-lived chunked transfer. [4] The issue affects around ~8% of streaming sessions for NimbusDocs. [2] The issue affects around ~0.5% of streaming requests for Finlytics. [3] The issue affects around ~0.6% of websocket sessions for MercuryForms. [5] The issue is related to TLS session-ticket resume behind customer edge proxy. [5] The issue is related to connection reseat while stream is active. [5] The issue is more likely to occur for longer streams (>= 1200 tokens). [5] The issue is related to client reconnection using a reused session ticket. [5]"
+    },
+    {
+      "question_id": "qst_0227",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The issue started at ~08:00 PDT. [1] Approximately 7% of streaming requests experienced bursty token delivery (p99 token latency 4\u20137s) during the window. [2] The issue was caused by a kernel-selection change for the affected variant. [2] The kernel-selection change was rolled back at 09:18 UTC. [2] A short-term queue smoothing policy was applied to reduce token coalescing while the rollback validated. [2] A patch for the kernel memcpy path was validated in internal canary and will be deployed to prod on 04-10 after final perf regression tests. [2] A runtime guard will be added to prevent automatic kernel switching for long-context streaming sessions until the memcpy path is validated under burst workloads. [2] The issue was intermittent across geo-shards. [3] The issue affected ~4% of sessions during peak. [3] A temporary workaround was to switch a small percentage of traffic to response-mode (non-streaming) as a fallback. [3] Nimbus Pipeline Solutions migrated from OpenAI due to repeated latency regressions on streaming responses and increasing incidence of long tail stalls during tool calls. [4] Nimbus teams reported visible UI freezes for end-users when model streaming slowed >500ms token gaps. [4] The issue was caused by provider-side queuing during peak times. [4] The issue was resolved by enabling immediate chunk flush on the proxy for Suncrest's routing key and deploying short heartbeat frames from runtime every 1s for streaming sessions tied to the trial account. [5] The issue was caused by a 10s coalescing change on Suncrest's edge proxy. [5] A default defensive flush configuration will be shipped for trial/demos and a per-account toggle will be added in Console within two weeks. [5]"
+    },
+    {
+      "question_id": "qst_0231",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The default retention duration for ingestion related audit traces is 90 days. [4] [5] Customers can obtain exports in 7 business days on request. [4] [5] Customers can opt-out of use for model improvement in Enterprise agreements for ingestion related audit traces. [4] For HIPAA-sensitive customers, the default retention for ingestion related audit traces is disabled unless explicitly enabled and covered by BAAs. [4] For Dedicated deployments, retention can be configured for the duration of the contract if long-term bucket retention is configured on the customer's storage. [5] For hosted customers, detailed telemetry is retained for 90 days by default, and aggregated metrics are retained longer. [5]"
+    },
+    {
+      "question_id": "qst_0234",
+      "question_type": "semantic",
+      "gold_in_top_k": 0,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0236",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The tool is called the Egress Contract Testbed and Provisioning Harness. [2] It is used to validate tenant-level egress SLAs, to provision ephemeral egress infrastructure via Terraform, and to integrate tests into CI/CD. [2] The tool is used for new tenant onboarding requiring egress SLOs or bandwidth guarantees, infra changes that affect NATs, proxies, routing, or BGP adverts, and CI/CD validation for new Terraform modules that touch egress components. [2] The tool is used for CI/CD validation, periodic synthetic audits, and preflight checks prior to capacity migrations or cross-region bursting. [1] The tool is used to provide automated, repeatable validation of VPC egress correctness across accounts, regions, and peered networks. [1] The tool is used to detect routing regressions, NAT gateway exhaustions, or proxy misconfigurations before they impact serving traffic. [1] The tool is used to offer a terraform-first, reusable test module and CI job templates for teams to include in PR gating. [1] The tool is used to produce actionable telemetry and synthesized findings (pass/fail, latency, failure signature) for SRE and networking teams. [1] The tool is used to validate network-level SLOs before tenant onboarding and before major infra changes. [2] The tool is used to provide an automated, canary-style provisioning flow for ephemeral NAT/egress gateways used in CI. [2] The tool is used to offer a runbook for triage, rollback, and CI integration so changes are exercised automatically. [2] The tool is used to treat egress behavior as a contract validated by automated CI that runs Terraform + active traffic tests. [2] The tool is used to create ephemeral NAT/Gateway instances in tenant accounts with time-limited roles and strict egress ACLs. [2] The tool is used to emit metrics, traces, and artifacts for audit and billing reconciliation. [2] The tool is used to gate every Terraform change by a contract test pass and a canary promotion policy. [2]"
+    },
+    {
+      "question_id": "qst_0237",
+      "question_type": "semantic",
+      "gold_in_top_k": 3,
+      "outcome": "answered",
+      "answer": "The vendor proposed a rolling 7-day average utilization threshold of 70%. [3] [4] The measurement window is a rolling 7-day window. [3] [4] The vendor proposed a peak-to-mean ratio threshold of < 2.0. [3] The vendor proposed a 2-week monitoring window after the initial time gate. [3]"
+    },
+    {
+      "question_id": "qst_0240",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0245",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The prospect was Ironwood LLM Platforms. [5]"
+    },
+    {
+      "question_id": "qst_0246",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0247",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "NVIDIA H100 is still stable. [1] NVIDIA H200 is expected to be available in mid-July. [1] AMD MI300 is expected to be available in late Q3, but the exact weeks are still TBD. [1] Gaudi is expected to provide 4 racks for early testing in two waves (pilot / scale). [1] Redwood and GuideSys are expected to agree on a compat-lite checklist and a 4-week pilot plan. [2] The pilot plan for Redwood and GuideSys includes integration and 2 acceptance tests: telemetry reconciliation and prompt fidelity. [2] The pilot plan for Redwood and GuideSys has the following timelines: Week 0: sign off on compat-lite checklist and SOW (target 4/30), Week 1: sandbox wiring + run acceptance harness, Week 2: run telemetry reconciliation tests; iterate on span attrs, Week 3-4: acceptance run & go/no-go decision. [2] GuideSys is expected to share the 2 sample traces and 5 templated examples by Fri 2026-04-24 EOD PT. [2] Redwood is expected to provide a small acceptance harness (runbook + tests), suggested span attributes, and contact points for on-call triage during pilot weeks 2-3. [2] Redwood and Codemeld are expected to agree on an acceptance checklist for the pilot. [4] Redwood and Codemeld are expected to validate trace semantics (token-level attribution + prompt metadata) and confirm host/runtime compatibility for Dedicated/private. [4] Redwood and Siemens are expected to agree on a co-engineering playbook and a list of gating items for the marketplace. [5] Siemens is expected to confirm their preferred billing integration (marketplace metered billing or vendor-managed direct invoicing for enterprise customers), data residency requirements (EU-only, multi-region, or no specific restriction), and mandatory security artifacts (SSO, SOC2 attachments, penetration test reports). [5]"
+    },
+    {
+      "question_id": "qst_0256",
+      "question_type": "semantic",
+      "gold_in_top_k": 0,
+      "outcome": "answered",
+      "answer": "The immediate mitigation applied at the request routing layer to prevent misrouting when a version lock is provided was to set the rollout to 0%. [4] The immediate mitigation applied at the request routing layer to prevent misrouting when a version lock is provided was to pin the route to a specific model version during rollouts. [4] The immediate mitigation applied at the request routing layer to prevent misrouting when a version lock is provided was to enable \"sticky version routing\" for the rollout window. [4]"
+    },
+    {
+      "question_id": "qst_0258",
+      "question_type": "semantic",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The issue occurred on 2026-03-11 03:35 UTC. [1] The issue involved long-lived streaming chat sessions overlapping with scheduled bulk embedding uploads. [1] The affected endpoints were /v1/chat/stream and /v1/embeddings/bulk-upload. [1] The issue caused customer requests to return 5xx, elevated error rates for the tenant, and degraded p99 latency. [1] The customer reported 15-25% request error rate during peak overlap windows. [1] The issue caused autoscaler churn on dedicated pool and increased GPU prefetch evictions. [1] The issue was caused by warmup connection churn and disk-backed cache write pressure. [1] The issue was mitigated by reducing embedding batch concurrency. [1] The issue was reproduced by simulating 100 concurrent long-lived streaming sessions with keepalive interval 45s and submitting a bulk embedding job (10k items) from the same tenant with 8 concurrent worker uploads. [1] The issue caused the keepalive backlog and kvcache write queue metric to spike, followed by API 502/503s. [1]"
+    },
+    {
+      "question_id": "qst_0261",
+      "question_type": "semantic",
+      "gold_in_top_k": 0,
+      "outcome": "answered",
+      "answer": "The new approach chooses between two attention implementations at execution time to cut tail latency on mixed prompt lengths. [3] [4] The approach is called a steerable runtime kernel selector. [3] The selector considers sequence-length distribution, attention tile size, KV cache layout, and predicted microbatching to reduce per-token cost. [3] The selector integrates into the kernel arbitration hook with a lightweight score function. [3] The selector provides three canned policies: latency-first, cost-first, and conservative. [3] The approach also involves attention-specialized execution modes at phase boundaries. [4] The attention-specialized fastpath reduces median latency for <64-token decode requests by >=10% on A100. [4] The approach involves attaching a lightweight kernel-affinity tag to in-flight requests. [4] The scheduler uses the tag to collocate prefill and early decode microphases on devices/kernels with low-attention-overhead. [4] The scheduler may switch execution modes at microphase boundaries or on token count thresholds and KV-cache size. [4] The approach also involves introducing token-weighted fairness to avoid starving long prefill batches. [4] The approach also involves using proportional allotment of fastpath slots per customer for a fair mix of latency and throughput. [4]"
+    },
+    {
+      "question_id": "qst_0262",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The customer is Acme HealthTech (enterprise). [1] The customer requires a tamper-evident manifest (signed checkpoint) and a legal-hold flag applied to the dataset. [1] The customer used Console > Tenant Settings > Audit > Export to request an audit bundle on 2026-03-02. [1] The customer attempted to request the same range via API /v1/audit/exports with tenant_id T-0421 and received HTTP 202 with job_id export-9c4d. [1] The customer requests canonical export with signed manifest and event lineage mapping of request_id -> api_gateway_id -> session_id -> audit_event_id for each access event. [1] Performance testing with synthetic event load (peak 12k rps) observed 3.8% addition to p95 latency for write path when synchronous proof commit enabled. [2] The implementation of Merkle root calculator and signing flow was completed on 2026-03-10. [2] The customer requires a tamper-evident signed manifest (ed25519) and per-event lineage mapping fields (api_gateway_id, console_session_id, principal_id). [3] The customer requests delivery options: S3 presigned link (7-day TTL) and password-protected SFTP (rotate credential and provide transfer confirmation). [3] A temporary customer-level legal-hold marker will be applied to prevent purge while investigation open. [3] The customer needs a signed export bundle and lineage map delivered via S3 presigned URL and optional SFTP by 2026-03-12 end of day UTC. [3] The customer requires a signed delivery manifest (SHA256) and an RFC3161 timestamp of manifest creation. [5] The customer needs a short runbook describing how to reproduce the same export via the Console or API, including parameter names and recommended query filters. [5] The customer reproduction intent is to query audit stream for tenant eurobank-prod between 2026-02-28T00:00:00Z and 2026-03-06T23:59:59Z with fields: event_id, timestamp, actor_id, resource_id, changes, redaction_reason, legal_basis, consent_timestamp. [5] The customer wants to verify no per-call audit records were lost or reordered, including a hardware-backed signed index and local validation steps. [5]"
+    },
+    {
+      "question_id": "qst_0265",
+      "question_type": "semantic",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0267",
+      "question_type": "semantic",
+      "gold_in_top_k": 0,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0278",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0284",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The recruiter provided the phone number 415-555-0192 for the frontend engineering candidate. [3]"
+    },
+    {
+      "question_id": "qst_0286",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The latency goal for typical short messages is <150ms. [2] [3] [4] [5] The latency goal for typical short messages is <100ms. [4] The latency goal for typical short messages is <30ms. [3]"
+    },
+    {
+      "question_id": "qst_0289",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0294",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0300",
+      "question_type": "semantic",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The split strategy that starts local then hands off when the response gets longer had the cheapest cost per 1k tokens for medium length requests. [5] The cost was not specified in the provided context passages. [5]"
+    },
+    {
+      "question_id": "qst_0317",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 3,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0326",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The two regions the restore simulation runs between are not specified. [1] [3] [4] [5] The blocking issue for wiring the validator failure reporting to the DR dashboard is not mentioned. [1] [3] [4] [5]"
+    },
+    {
+      "question_id": "qst_0327",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The two unit primitives used for billing are 1,000 embedding tokens and 1,000 generation tokens. [3]"
+    },
+    {
+      "question_id": "qst_0331",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The incident occurred during a tiered canary rollout. [4] The affected model rollout was redwood/gpt-neox-20b-v2 (promoted) and redwood/gpt-neox-20b-quant-compat (fallback). [4] The customer had a dedicated cluster and a dedicated pool in us-east-1. [4] The customer had a dedicated contract. [4]"
+    },
+    {
+      "question_id": "qst_0332",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The main CTA is exactly 'Export vectors (CSV, JSONL)' [4] Every row action includes the object in the aria-label [4] The export flow posts start/complete messages to an aria-live polite region [4] Completion announces a link for SRs [4] The keyboard tab order is: row checkbox -> row content -> kebab button [4] Inside menu arrow navigation works [4] Enter triggers [4] Esc closes and focus returns [4] Delete opens a modal with destructive warning and keyboard-confirmable action [4] Truncated row titles should reveal full content on keyboard focus [4] Add an SR-visible tooltip that appears on focus and a visually-hidden element with the full title for screen readers [4] Add an aria-describedby to associate helper text with controls [4] Add helper text: 'Includes vector_id and embedding values (values truncated to 8 decimal places).' [4] Add title 'Export vectors' [4] Primary button 'Export (CSV)' [4] Secondary 'Export (JSONL)' [4] Add keyboard help overlay [5] Add props to the trace.export event [5] Add trace.export_ui_location to differentiate header vs drilldown [5] Add roving tabindex + arrow keys and focus trap while menu open [5] Add unit tests for keyboard nav and CI axe checks [5] Add white-space: nowrap to the CTA or fall back to icon-only with aria-label [5] Add icon-only state with sr-only label and a tooltip that reads 'Export trace (.zip) \u2014 Shift+E' for shortcut hint [5]"
+    },
+    {
+      "question_id": "qst_0333",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 3,
+      "outcome": "answered",
+      "answer": "Their p95 latency target for interactive queries is <250ms [3] They said they would upload the sample requests by the end of the week of 5/18 [2]"
+    },
+    {
+      "question_id": "qst_0334",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "SSE streaming connections were getting cleanly closed after about 60 seconds only when going through the edge proxy. [2] [3] The edge proxy was closing idle connections if it didn't see data for a timeout window. [2] The default proxy_read_timeout was 60s. [2] A heartbeat change was implemented to mitigate it. [2] [5] The change was to send a comment ping every 15s. [2] [5] The comment ping was sent as a line starting with ':'. [2] [5] The change was also to set 'Connection: keep-alive' and try 'Transfer-Encoding: chunked'. [2] The idle timeout was increased to 300s for the target group. [3] The idle timeout was later increased to 350s for streaming routes. [5]"
+    },
+    {
+      "question_id": "qst_0339",
+      "question_type": "intra_document_reasoning",
+      "gold_in_top_k": 4,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0344",
+      "question_type": "project_related",
+      "gold_in_top_k": 5,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0347",
+      "question_type": "project_related",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "The installer will check for required CRDs and report if they are missing. [2] The installer will check for the correct platform version from the backup manifest. [1] The installer will check for the correct storage class, ingress controller, and cert-manager. [1] The installer will check for the correct chart version if the staging uses a Helm-based install. [1] The installer will check for the correct artifact integrity, including checksum manifest and signature. [3] The installer will check for the correct backup compatibility, including platform version and schema version gates. [3] The installer will check for the correct storage backend access and ability to read artifact. [3] The installer will check for the correct kubectl access and cluster version compatibility. [3]"
+    },
+    {
+      "question_id": "qst_0349",
+      "question_type": "project_related",
+      "gold_in_top_k": 5,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0350",
+      "question_type": "project_related",
+      "gold_in_top_k": 5,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0368",
+      "question_type": "project_related",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "The regression was caused by long-context mis-bucketing into the 'mixed/decode' regime. [3] The regression was isolated to the model 'llama-3.1-70b-instruct' in the region 'us-east-1'. [4] The regression was mitigated by disabling kernel selector v2 for the model 'llama-3.1-70b-instruct' in 'us-east-1'. [2] The recommended plan to safely re-enable v2 is to run a benchmark matrix on A100 and L40S with realistic prompt/decode distributions and tail latency monitoring. [1] The recommended criteria to safely re-enable v2 include validating p95/p99 and selection distribution returns to v1. [4]"
+    },
+    {
+      "question_id": "qst_0371",
+      "question_type": "project_related",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0374",
+      "question_type": "project_related",
+      "gold_in_top_k": 3,
+      "outcome": "answered",
+      "answer": "The TP watchdog mode should be OFF initially in the canary. [4] [5] The default timeouts for tp_watchdog_timeout_ms should be conservative to avoid false positives. [5] An immediate rollback should be triggered if there is a hard NCCL error spike, widespread watchdog-triggered drains, a p99 latency regression >20% sustained for 15+ minutes with customer impact, or a new deadlock/hang signature appears. [2] An immediate rollback should be triggered if there is a hard NCCL error spike or widespread watchdog-triggered drains. [2] An immediate rollback should be triggered if there is a p99 latency regression >20% sustained for 15+ minutes with customer impact. [2] An immediate rollback should be triggered if there is a new deadlock/hang signature appears. [2]"
+    },
+    {
+      "question_id": "qst_0375",
+      "question_type": "project_related",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "When a quantization profile is blocked due to a quality regression, it blocks with a clear error and remediation. [3] When a quantization profile is blocked due to a quality regression, it does not block with a clear error and remediation. [3] When a quantization profile is blocked due to a quality regression, it falls back to baseline. [3] When a quantization profile is blocked due to a quality regression, it emits a signal. [3] When a quantization profile is blocked due to a quality regression, it does not emit a signal. [3] To verify a customer route is back on baseline using logs, check for `quant_profile_resolution=disabled`. [1] To verify a customer route is back on baseline using logs, check for `quant_profile_resolution=disabled` and `quant_profile_id=`. [1] To verify a customer route is back on baseline using logs, check for `quant_profile_resolution=disabled` and `quant_profile_id=<profile>`. However, this may not be present on older pods. [1] To verify a customer route is back on baseline using dashboards, check for a decrease in `fallback_rate` and a return to normal `p95_decode_ms` within ~5-10 minutes. [1] To verify a customer route is back on baseline using audit history, check for a change in the `resolved_profile_id` and `requested_ref` fields. [3] To verify a customer route is back on baseline using audit history, check for a change in the `resolved_profile_id` and `requested_ref` fields, including the resolution scope. [3]"
+    },
+    {
+      "question_id": "qst_0381",
+      "question_type": "constrained",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The routing automation oscillated due to transient health check flaps and TTL expiry in the routing cache. [4] A follow-up ticket was created to fix the streaming disconnect/reconnect behavior clients saw during cross-region redirects. [4] The target ship date for the fix was not specified in the provided context. [4]"
+    },
+    {
+      "question_id": "qst_0392",
+      "question_type": "constrained",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "The root cause was a non-atomic ordering in the prewarm handshake: node marked healthy -> edge cookie rotation -> orchestrator snapshot commit. [2] The non-atomic ordering caused edge rotated tenant affinity cookie just before orchestrator committed the new pin mapping, causing requests to land on edge shards that still resolved the tenant to the legacy variant. [2] The orchestrator snapshots showed an overlapping epoch where two different routing tables were readable by different edge shards for ~18s. [2] Immediate mitigations applied included rolling a hotfix to orchestrator to change prewarm handshake ordering: commit pin mapping before issuing edge cookie rotation. [2] Another immediate mitigation was increasing health-probe smoothing for prewarm nodes to reduce transient epoch changes during bursts. [2] A third immediate mitigation was adding a guard in edge-proxy to prefer orchestrator pin mapping when epoch differences detected within a 30s window. [2]"
+    },
+    {
+      "question_id": "qst_0395",
+      "question_type": "constrained",
+      "gold_in_top_k": 4,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0403",
+      "question_type": "constrained",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The resume identifier format chosen for Last-Event-ID-style reconnects is a stable HMAC over (stream_id, persistent_sequence_base, model_version). [4] [2] The default checkpoint emission cadence is every 8s for long streams (> 3s total generation). [2] The default checkpoint TTL is 48h. [1]"
+    },
+    {
+      "question_id": "qst_0407",
+      "question_type": "constrained",
+      "gold_in_top_k": 3,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0408",
+      "question_type": "constrained",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "HTTP status code 499 was wrongly treated as retryable. [5] A server-side idempotency change was added for rollback requests, keyed by stream_session_id + seq_number. [5] The Dedicated staged rollouts audit-log spec requires the Console service to emit canonical audit events. [1] [5] Canonical audit events use the identity_fingerprint (cryptographic hash of canonical_event fields) to de-duplicate retries. [1] Canonical audit events use the idempotency_key (short, human-opaque token attached to requests) to de-duplicate retries. [1]"
+    },
+    {
+      "question_id": "qst_0415",
+      "question_type": "conflicting_info",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "kernel ordering [4]"
+    },
+    {
+      "question_id": "qst_0420",
+      "question_type": "conflicting_info",
+      "gold_in_top_k": 5,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0425",
+      "question_type": "conflicting_info",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "The Deterministic Playback Manifest v1 contains a field called 'signatures' which is a list of opaque string tokens. [5]"
+    },
+    {
+      "question_id": "qst_0430",
+      "question_type": "conflicting_info",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0433",
+      "question_type": "completeness",
+      "gold_in_top_k": 2,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0440",
+      "question_type": "completeness",
+      "gold_in_top_k": 5,
+      "outcome": "answered",
+      "answer": "The company provides guidance for backup, retention, and evidentiary handling of audit logs in Redwood Private deployments. [1] The guidance is written to be compatible with common enterprise requirements such as SOC 2, ISO 27001, and HIPAA-adjacent operational controls. [1] The company supports export/backup options for audit logs in Private deployments, including encryption, integrity, and access control requirements. [1] The company requires no long-lived static credentials for audit log export, and export auth must be via short-lived identity. [2] Exported objects must be encrypted at rest, and if the sink supports SSE-KMS / CMEK, the company must support customer-provided KMS key identifiers. [2] The company must provide at-least-once delivery, and the exporter must support customer-controlled retention via bucket lifecycle policies. [2] The company must produce operational logs/metrics that allow the customer to detect delivery gaps. [2] The company supports AWS S3 and Google Cloud Storage as sinks for audit log export. [2] The company requires deletion to be controlled and logged, and if the customer requires legal hold, the company recommends a separate archive prefix/bucket with retention lock. [3] Restoring audit logs generally means making archives readable and queryable, not restoring them into the live control plane. [3] The company maintains a minimum checklist for a Private deployment to be considered 'audit-log retention ready'. [3] The company requires GCP permissions to limit storage.objects.create on the target bucket/prefix, and optional KMS encrypt permission if CMEK is used. [4] The company provides evidence for customer security reviews, including a requirements page, deployment design page, sample bucket policy / IAM role template, and note on delivery semantics and buffering. [4] The company maintains SOC2 certification and is progressing ISO attestation, and supports HIPAA customers via Private deployments and BAAs. [5] The company provides inference-specific controls, transparent per-token observability, and managed operational telemetry. [5] The company requires no long-lived static credentials for audit log export, and export auth must be via short-lived identity. [2] [5] The company must provide at-least-once delivery, and the exporter must support customer-controlled retention via bucket lifecycle policies. [2] [5] The company must produce operational logs/metrics that allow the customer to detect delivery gaps. [2] [5] The company supports AWS S3 and Google Cloud Storage as sinks for audit log export. [2] [5] The company requires deletion to be controlled and logged, and if the customer requires legal hold, the company recommends a separate archive prefix/bucket with retention lock. [3] [5] Restoring audit logs generally means making archives readable and queryable, not restoring them into the live control plane. [3] [5] The company maintains a minimum checklist for a Private deployment to be considered 'audit-log retention ready'. [3] [5]"
+    },
+    {
+      "question_id": "qst_0448",
+      "question_type": "completeness",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "Chronicle has been granted an exception to Redwood\u2019s default inference request log retention policy. [3] The retention period approved for Chronicle is 24 months. [3]"
+    },
+    {
+      "question_id": "qst_0449",
+      "question_type": "completeness",
+      "gold_in_top_k": 4,
+      "outcome": "answered",
+      "answer": "The Hosted API had the most customer support escalations where the primary symptom was request timeouts. [4] The Dedicated deployment had customer support escalations where the primary symptom was request timeouts. [4] The Private deployment had customer support escalations where the primary symptom was request timeouts. [4]"
+    },
+    {
+      "question_id": "qst_0451",
+      "question_type": "miscellaneous",
+      "gold_in_top_k": 1,
+      "outcome": "answered",
+      "answer": "The team proposed tagging memes with 'satire/meme' to avoid them being taken as actionable. [3] They also suggested adding a reminder in the UI to tag memes as such. [3]"
+    },
+    {
+      "question_id": "qst_0458",
+      "question_type": "miscellaneous",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "Low-allergen, low-light tolerant species such as snake plants and pothos are preferred for shared spaces. [1] Jess Rivera recommends snake plant, pothos, and ZZ plant as low-maintenance options. [3]"
+    },
+    {
+      "question_id": "qst_0467",
+      "question_type": "miscellaneous",
+      "gold_in_top_k": 1,
+      "outcome": "abstained",
+      "answer": "I don't have enough information in the available documents to answer this."
+    },
+    {
+      "question_id": "qst_0470",
+      "question_type": "miscellaneous",
+      "gold_in_top_k": 2,
+      "outcome": "answered",
+      "answer": "The candidate proposed async prefetching of KV into GPU memory with backpressure via per-shard tokens. [5] [1] The candidate suggested using a cheap CPU-side bloom-filter to avoid unnecessary fetches. [5] The candidate proposed using a segmented LRU in the GPU-hot tier, with hot vs long-lived pinned keys. [2] The candidate suggested using time-decay scoring for CPU-warm to prefer conversational locality. [2]"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Cited answers on the structured-chunk + header pipeline (E2b): JSON claims with passage citations, validated, one
+# corrective retry, then uncited claims dropped. Otherwise identical to E2b.
+base: e2b_structured_header.yaml
+name: e6_cited
+generator:
+  answer_format: cited
+  citation_retry: true
+  max_tokens: 1024  # JSON claims are longer than plain prose

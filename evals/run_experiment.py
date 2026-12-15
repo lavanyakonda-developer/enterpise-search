@@ -14,16 +14,23 @@ from pathlib import Path
 
 from entsearch.config import ExperimentConfig
 from entsearch.eval.dataset import EvalQuestion, load_split
-from entsearch.eval.judge import JudgeError, judge_answer, judge_faithfulness
+from entsearch.eval.judge import (
+    JudgeError,
+    judge_answer,
+    judge_citations,
+    judge_faithfulness,
+)
 from entsearch.eval.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 from entsearch.eval.records import (
     EvalRecord,
     breakdown,
+    citation_summary,
     generation_summary,
     retrieval_summary,
     system_summary,
 )
 from entsearch.generate.answer import Pipeline
+from entsearch.generate.citations import render
 from entsearch.generate.llm import OllamaChat
 
 
@@ -50,7 +57,10 @@ def evaluate(q: EvalQuestion, pipe: Pipeline, judge: OllamaChat | None, ks: list
     if judge is None:
         return record
 
-    ans = pipe.answer(q.question)
+    cited = pipe.config.generator.answer_format == "cited"
+    ans = pipe.answer_cited(q.question) if cited else pipe.answer(q.question)
+    # Judges read the answer without [n] markers, so cited and plain runs are graded alike.
+    text = render(ans.claims, ans.abstained, markers=False) if cited else ans.answer_text
     answered = {
         "answer": ans.answer_text,
         "context_chunk_ids": [rc.chunk.chunk_id for rc in ans.retrieved],
@@ -59,9 +69,17 @@ def evaluate(q: EvalQuestion, pipe: Pipeline, judge: OllamaChat | None, ks: list
         "prompt_tokens": ans.prompt_tokens,
         "completion_tokens": ans.completion_tokens,
     }
+    if cited:
+        answered |= {
+            "claims": [c.model_dump() for c in ans.claims],
+            "cite_retried": ans.check.retried,
+            "cite_first_problems": ans.check.first_problems,
+            "dropped_claims": ans.check.dropped_claims,
+        }
     try:
-        verdict = judge_answer(judge, q.question, q.gold_answer, q.answer_facts, ans.answer_text)
-        faithful = judge_faithfulness(judge, ans.answer_text, ans.retrieved)
+        verdict = judge_answer(judge, q.question, q.gold_answer, q.answer_facts, text)
+        faithful = judge_faithfulness(judge, text, ans.retrieved)
+        citations = judge_citations(judge, ans.claims, ans.retrieved) if cited else None
     except JudgeError as err:
         print(f"judge error on {q.question_id}: {err}", flush=True)
         return record.model_copy(update={**answered, "judge_error": str(err)})
@@ -75,8 +93,19 @@ def evaluate(q: EvalQuestion, pipe: Pipeline, judge: OllamaChat | None, ks: list
             "facts_count_mismatch": verdict.facts_count_mismatch,
             "faithfulness": faithful.score,
             "unsupported_claims": [c["claim"] for c in faithful.claims if not c["supported"]],
-            "judge_no_think": verdict.no_think_retry or faithful.no_think_retry,
+            "judge_no_think": verdict.no_think_retry
+            or faithful.no_think_retry
+            or bool(citations and citations.no_think_retry),
         }
+        | (
+            {
+                "claims_supported": citations.claims_supported,
+                "citations_relevant": citations.citations_relevant,
+                "citation_count_mismatch": citations.count_mismatch,
+            }
+            if citations
+            else {}
+        )
     )
 
 
@@ -118,6 +147,8 @@ def markdown(report: dict) -> str:
             table({"all": report["generation"]}, gcols),
             table({"all": report["generation"]}, acols),
         ]
+    if report.get("citations"):
+        parts += ["## Citations", table({"all": report["citations"]}, list(report["citations"]))]
     parts += ["## System", table({"all": report["system"]}, list(report["system"]))]
     cols = rcols + (gcols[1:] if report["generation"] else [])
     parts += ["## By question type", table(report["by_type"], cols)]
@@ -156,6 +187,7 @@ def main() -> None:
         "config": json.loads(cfg.model_dump_json()),
         "retrieval": retrieval_summary(records),
         "generation": generation_summary(records),
+        "citations": citation_summary(records),
         "system": system_summary(records),
         "by_type": breakdown(records, "type"),
         "by_source": breakdown(records, "source"),

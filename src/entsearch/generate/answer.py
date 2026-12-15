@@ -7,10 +7,11 @@ import time
 from qdrant_client import QdrantClient
 
 from entsearch.config import ExperimentConfig
+from entsearch.generate.citations import generate_cited, render
 from entsearch.generate.llm import OllamaChat
 from entsearch.generate.prompts import baseline_messages
 from entsearch.index.embed import Embedder
-from entsearch.models import BaselineAnswer, RetrievedChunk
+from entsearch.models import BaselineAnswer, CitedAnswer, RetrievedChunk
 from entsearch.retrieve.retriever import Retriever
 
 
@@ -43,6 +44,35 @@ class Pipeline:
             cached=result.cached,
             retrieved=retrieved,
             model=self.config.generator.model,
+            latency_ms={
+                "retrieve": round((t1 - t0) * 1000, 1),
+                "generate": round((t2 - t1) * 1000, 1),
+                "total": round((t2 - t0) * 1000, 1),
+            },
+        )
+
+    def answer_cited(
+        self, question: str, passages: list[RetrievedChunk] | None = None
+    ) -> CitedAnswer:
+        """Cited claims over the retrieved chunks, or over `passages` when given."""
+        t0 = time.perf_counter()
+        retrieved = passages if passages is not None else self.retrieve(question)
+        t1 = time.perf_counter()
+        abstained, claims, check, results = generate_cited(
+            self.llm, question, retrieved, retry=self.config.generator.citation_retry
+        )
+        t2 = time.perf_counter()
+        return CitedAnswer(
+            question=question,
+            abstained=abstained,
+            claims=claims,
+            answer_text=render(claims, abstained),
+            retrieved=retrieved,
+            model=self.config.generator.model,
+            check=check,
+            prompt_tokens=sum(r.prompt_tokens or 0 for r in results),
+            completion_tokens=sum(r.completion_tokens or 0 for r in results),
+            cached=all(r.cached for r in results),
             latency_ms={
                 "retrieve": round((t1 - t0) * 1000, 1),
                 "generate": round((t2 - t1) * 1000, 1),

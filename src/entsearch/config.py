@@ -82,6 +82,8 @@ class GeneratorConfig(BaseModel):
     num_ctx: int = 8192  # context window; five 510-token chunks plus prompt fit comfortably
     think: bool = False  # reasoning mode, for models that support it
     retry_without_thinking: bool = False  # one retry with reasoning off if output comes back empty
+    answer_format: Literal["plain", "cited"] = "plain"  # cited: JSON claims, each with passage ids
+    citation_retry: bool = True  # cited only: one retry with the validator's errors, then drop
 
 
 class EvalConfig(BaseModel):
