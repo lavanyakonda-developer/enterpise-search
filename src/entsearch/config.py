@@ -84,6 +84,7 @@ class GeneratorConfig(BaseModel):
     retry_without_thinking: bool = False  # one retry with reasoning off if output comes back empty
     answer_format: Literal["plain", "cited"] = "plain"  # cited: JSON claims, each with passage ids
     citation_retry: bool = True  # cited only: one retry with the validator's errors, then drop
+    scope_rule: bool = False  # cited only: passages must be about the thing the question names
 
 
 class EvalConfig(BaseModel):

@@ -59,7 +59,11 @@ class Pipeline:
         retrieved = passages if passages is not None else self.retrieve(question)
         t1 = time.perf_counter()
         abstained, claims, check, results = generate_cited(
-            self.llm, question, retrieved, retry=self.config.generator.citation_retry
+            self.llm,
+            question,
+            retrieved,
+            retry=self.config.generator.citation_retry,
+            scope_rule=self.config.generator.scope_rule,
         )
         t2 = time.perf_counter()
         return CitedAnswer(

@@ -238,3 +238,10 @@ def test_citation_summary_micro_averages_claims_and_citations():
 
 def test_citation_summary_empty_for_plain_runs():
     assert citation_summary([record()]) == {}
+
+
+def test_scope_rule_only_added_when_enabled():
+    from entsearch.generate.citations import SCOPE_RULE, cited_messages
+
+    assert SCOPE_RULE not in cited_messages("q", passages(2))[0]["content"]
+    assert cited_messages("q", passages(2), scope_rule=True)[0]["content"].endswith(SCOPE_RULE)

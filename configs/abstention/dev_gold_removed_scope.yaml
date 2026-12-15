@@ -1,0 +1,4 @@
+# Gold-removed abstention test for cited answers with the subject-scope prompt rule.
+experiment_config: ../experiments/e6b_cited_scope.yaml
+split: dev
+pool: 40  # reranked candidates to draw the k context chunks from, after removing gold docs

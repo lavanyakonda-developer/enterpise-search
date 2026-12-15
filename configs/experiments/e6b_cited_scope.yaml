@@ -1,0 +1,6 @@
+# Cited answers (E6) plus a prompt rule: answer only from passages about the specific subject the
+# question names; a passage about a similar but different subject means abstain.
+base: e6_cited.yaml
+name: e6b_cited_scope
+generator:
+  scope_rule: true

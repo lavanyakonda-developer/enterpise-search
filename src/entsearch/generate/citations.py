@@ -45,6 +45,14 @@ CITED_SCHEMA = {
     "required": ["abstained", "claims"],
 }
 
+# Optional rule against answering from a passage about a similar but different subject.
+SCOPE_RULE = (
+    "\n- Before answering, check that the passages are about the specific thing the question "
+    "names (the same customer, product, project, person, conversation or document). A passage "
+    "about a similar but different thing does not answer the question. If no passage is about "
+    "it, set abstained to true and return no claims."
+)
+
 ABSTAIN_TEXT = "I don't have enough information in the available documents to answer this."
 PARTIAL_TEXT = "The documents don't cover the rest of the question."
 
@@ -62,9 +70,12 @@ def format_numbered(chunks: list[RetrievedChunk]) -> str:
     return "\n\n".join(blocks)
 
 
-def cited_messages(question: str, chunks: list[RetrievedChunk]) -> list[dict[str, str]]:
+def cited_messages(
+    question: str, chunks: list[RetrievedChunk], scope_rule: bool = False
+) -> list[dict[str, str]]:
+    system = CITED_SYSTEM + (SCOPE_RULE if scope_rule else "")
     user = f"Context passages:\n\n{format_numbered(chunks)}\n\nQuestion: {question}"
-    return [{"role": "system", "content": CITED_SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def parse(text: str) -> tuple[dict | None, str | None]:
@@ -113,14 +124,18 @@ def render(claims: list[Claim], abstained: bool, markers: bool = True) -> str:
 
 
 def generate_cited(
-    llm: Completer, question: str, chunks: list[RetrievedChunk], retry: bool
+    llm: Completer,
+    question: str,
+    chunks: list[RetrievedChunk],
+    retry: bool,
+    scope_rule: bool = False,
 ) -> tuple[bool, list[Claim], CitationCheck, list[LLMResult]]:
     """Ask for cited claims; on validator problems, retry once with the problems listed.
 
     Claims still invalid after the retry are dropped. Output that never parses, or leaves no
     valid claim, counts as an abstention.
     """
-    messages = cited_messages(question, chunks)
+    messages = cited_messages(question, chunks, scope_rule)
     result = llm.complete(messages, schema=CITED_SCHEMA)
     results = [result]
     raw, error = parse(result.text)
