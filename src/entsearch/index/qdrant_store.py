@@ -20,15 +20,24 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
 
 
-def create_collection(client: QdrantClient, name: str, dim: int, recreate: bool = False) -> None:
+def create_collection(
+    client: QdrantClient, name: str, dim: int, recreate: bool = False, on_disk: bool = False
+) -> None:
     if client.collection_exists(name):
         if not recreate:
             return
         client.delete_collection(name)
     client.create_collection(
         name,
-        vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
-        sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
+        vectors_config={
+            DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE, on_disk=on_disk)
+        },
+        sparse_vectors_config={
+            SPARSE: models.SparseVectorParams(
+                modifier=models.Modifier.IDF, index=models.SparseIndexParams(on_disk=on_disk)
+            )
+        },
+        on_disk_payload=on_disk,
     )
     for field in ("source", "doc_id"):
         client.create_payload_index(name, field, models.PayloadSchemaType.KEYWORD)

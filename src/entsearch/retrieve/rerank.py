@@ -64,10 +64,12 @@ class Reranker:
 
         self.model = CrossEncoder(model, device=device, max_length=512)
         self.batch_size = batch_size
+        self.lock = threading.Lock()  # one model on one GPU: API threads take turns
         self.cache = ScoreCache(cache_dir / f"{model.replace('/', '__')}.sqlite", model)
 
     def _score(self, pairs: list[tuple[str, str]]) -> list[float]:
-        return self.model.predict(pairs, batch_size=self.batch_size).tolist()
+        with self.lock:
+            return self.model.predict(pairs, batch_size=self.batch_size).tolist()
 
     def scores(self, query: str, chunks: list[Chunk]) -> list[float]:
         return rerank_scores(query, chunks, self.cache, self._score)

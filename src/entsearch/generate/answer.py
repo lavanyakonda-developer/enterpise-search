@@ -12,7 +12,8 @@ from entsearch.generate.llm import OllamaChat
 from entsearch.generate.prompts import baseline_messages
 from entsearch.index.embed import Embedder
 from entsearch.models import BaselineAnswer, CitedAnswer, RetrievedChunk
-from entsearch.retrieve.retriever import Retriever
+from entsearch.retrieve.retriever import Mode, Retriever
+from entsearch.tracing import Attr, Kind, span
 
 
 class Pipeline:
@@ -23,8 +24,12 @@ class Pipeline:
         self.retriever = Retriever(config, self.embedder, self.qdrant)
         self.llm = OllamaChat(config.generator)
 
-    def retrieve(self, question: str, k: int | None = None) -> list[RetrievedChunk]:
-        return self.retriever.retrieve(question, k or self.config.retriever.k)
+    def retrieve(
+        self, question: str, k: int | None = None, mode: Mode | None = None, rerank: bool = True
+    ) -> list[RetrievedChunk]:
+        return self.retriever.retrieve(
+            question, k or self.config.retriever.k, mode=mode, rerank=rerank
+        )
 
     def retrieve_docs(self, question: str, k: int) -> list[RetrievedChunk]:
         """Top k distinct documents (best chunk each), for document-level retrieval metrics."""
@@ -52,12 +57,31 @@ class Pipeline:
         )
 
     def answer_cited(
-        self, question: str, passages: list[RetrievedChunk] | None = None
+        self,
+        question: str,
+        passages: list[RetrievedChunk] | None = None,
+        mode: Mode | None = None,
+        rerank: bool = True,
     ) -> CitedAnswer:
         """Cited claims over the retrieved chunks, or over `passages` when given."""
-        t0 = time.perf_counter()
-        retrieved = passages if passages is not None else self.retrieve(question)
-        t1 = time.perf_counter()
+        with span("answer", Kind.CHAIN, **{Attr.INPUT_VALUE: question}) as s:
+            t0 = time.perf_counter()
+            retrieved = (
+                passages
+                if passages is not None
+                else self.retrieve(question, mode=mode, rerank=rerank)
+            )
+            t1 = time.perf_counter()
+            ans = self.generate_cited(question, retrieved, t0, t1)
+            s.set_attribute(Attr.OUTPUT_VALUE, ans.answer_text)
+            s.set_attribute("answer.abstained", ans.abstained)
+            s.set_attribute("answer.citation_retry", ans.check.retried)
+        return ans
+
+    def generate_cited(
+        self, question: str, retrieved: list[RetrievedChunk], t0: float, t1: float
+    ) -> CitedAnswer:
+        """Generation half of answer_cited; t0/t1 are when retrieval started and ended."""
         abstained, claims, check, results = generate_cited(
             self.llm,
             question,

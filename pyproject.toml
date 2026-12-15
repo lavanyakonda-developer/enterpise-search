@@ -4,8 +4,10 @@ version = "0.1.0"
 description = "Enterprise search over a synthetic company corpus: hybrid retrieval, reranking, cited answers, evaluated."
 requires-python = ">=3.12"
 dependencies = [
+    "arize-phoenix-otel>=0.17.3",
     "fastapi>=0.168.0",
     "httpx>=0.29.0",
+    "openinference-semantic-conventions>=0.1.48",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "pyyaml>=6.0.4",

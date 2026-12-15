@@ -50,7 +50,9 @@ def main() -> None:
     cfg = ExperimentConfig.from_yaml(args.config)
     embedder = Embedder(cfg.embedder)
     client = QdrantClient(url=cfg.qdrant_url, timeout=120)
-    create_collection(client, cfg.collection, embedder.dim, recreate=args.recreate)
+    create_collection(
+        client, cfg.collection, embedder.dim, recreate=args.recreate, on_disk=cfg.index.on_disk
+    )
 
     out = Path("data/chunks") / f"{cfg.collection}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)

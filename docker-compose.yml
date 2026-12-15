@@ -14,9 +14,12 @@ services:
   phoenix:
     image: arizephoenix/phoenix:version-22.3
     ports:
-      - "6006:6006"  # UI + OTLP HTTP collector
-      - "4317:4317"  # OTLP gRPC collector
+      - "127.0.0.1:6006:6006"  # UI + OTLP HTTP collector, this machine only
+      - "127.0.0.1:4317:4317"  # OTLP gRPC collector
     volumes:
       - ./data/phoenix:/mnt/data
     environment:
       PHOENIX_WORKING_DIR: /mnt/data
+      # Inside a container Phoenix listens on a non-loopback address, which turns auth on by
+      # default; the ports above are bound to localhost, so local use stays unauthenticated.
+      PHOENIX_ENABLE_AUTH: "false"

@@ -1,0 +1,6 @@
+# Cited answers (E6) with a larger output budget: at 1024 tokens some long claim lists were cut
+# off mid-JSON and needed a full retry.
+base: e6_cited.yaml
+name: e6c_cited_2048
+generator:
+  max_tokens: 2048

@@ -87,6 +87,12 @@ class GeneratorConfig(BaseModel):
     scope_rule: bool = False  # cited only: passages must be about the thing the question names
 
 
+class IndexConfig(BaseModel):
+    """Qdrant storage; set when a collection is created and not part of its name."""
+
+    on_disk: bool = False  # memory-map vectors and payload instead of holding them in RAM
+
+
 class EvalConfig(BaseModel):
     evalset_dir: Path
     retrieval_ks: list[int] = [5, 10, 20]
@@ -99,6 +105,7 @@ class ExperimentConfig(BaseModel):
     chunker: ChunkerConfig
     embedder: EmbedderConfig
     sparse: SparseConfig = SparseConfig()
+    index: IndexConfig = IndexConfig()
     retriever: RetrieverConfig
     generator: GeneratorConfig
     eval: EvalConfig

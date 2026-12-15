@@ -73,6 +73,7 @@ class Embedder:
         self.config = config
         self.model = SentenceTransformer(config.model, device=config.device)
         self.cache = EmbeddingCache(cache_dir / f"{config.short_name}.sqlite", config.model)
+        self.lock = threading.Lock()  # one model on one GPU: API threads take turns
 
     @property
     def dim(self) -> int:
@@ -83,9 +84,10 @@ class Embedder:
         return [tuple(span) for span in enc["offset_mapping"]]
 
     def _encode(self, texts: list[str]) -> np.ndarray:
-        return self.model.encode(
-            texts, batch_size=self.config.batch_size, normalize_embeddings=True
-        )
+        with self.lock:
+            return self.model.encode(
+                texts, batch_size=self.config.batch_size, normalize_embeddings=True
+            )
 
     def embed_passages(self, texts: list[str]) -> np.ndarray:
         return embed_cached(texts, self.cache, self._encode)

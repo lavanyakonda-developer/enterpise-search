@@ -12,6 +12,7 @@ from typing import Protocol
 
 from entsearch.generate.llm import LLMResult
 from entsearch.models import CitationCheck, Claim, RetrievedChunk
+from entsearch.tracing import Attr, Kind, span
 
 CITED_SYSTEM = (
     "You answer questions about a company using only the numbered context passages provided.\n"
@@ -123,6 +124,19 @@ def render(claims: list[Claim], abstained: bool, markers: bool = True) -> str:
     return " ".join(parts)
 
 
+def _checked(
+    raw: dict | None, error: str | None, n_passages: int, name: str
+) -> tuple[list[Claim], list[str], list[str]]:
+    """validate() inside a guardrail span; unparsed output counts as one problem."""
+    with span(name, Kind.GUARDRAIL) as s:
+        claims, problems, dropped = validate(raw, n_passages) if raw else ([], [error], [])
+        s.set_attribute("citations.claims", len(claims))
+        s.set_attribute("citations.problems", [p for p in problems if p])
+        s.set_attribute("citations.dropped", dropped)
+        s.set_attribute(Attr.OUTPUT_VALUE, "ok" if not problems else "; ".join(map(str, problems)))
+    return claims, problems, dropped
+
+
 def generate_cited(
     llm: Completer,
     question: str,
@@ -139,7 +153,7 @@ def generate_cited(
     result = llm.complete(messages, schema=CITED_SCHEMA)
     results = [result]
     raw, error = parse(result.text)
-    claims, problems, dropped = validate(raw, len(chunks)) if raw else ([], [error], [])
+    claims, problems, dropped = _checked(raw, error, len(chunks), "validate_citations")
     check = CitationCheck(first_problems=problems)
     if problems and retry:
         feedback = (
@@ -157,7 +171,7 @@ def generate_cited(
         raw2, error2 = parse(result.text)
         if raw2 is not None:
             raw = raw2
-            claims, problems, dropped = validate(raw, len(chunks))
+            claims, problems, dropped = _checked(raw, None, len(chunks), "validate_retry")
         else:
             problems = [error2]  # keep the first attempt's valid claims
         check.retried = True

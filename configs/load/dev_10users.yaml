@@ -1,0 +1,15 @@
+# 10 concurrent users against a running API (make serve). Questions come from the dev split;
+# a share of requests repeat a question already asked in the run, to measure the caches.
+name: dev_10users
+base_url: http://127.0.0.1:8000
+split: dev
+evalset_dir: data/evalsets/v1
+users: 10
+repeat_share: 0.3
+seed: 7
+timeout_s: 1800
+scenarios:
+  - endpoint: search          # retrieval only: embed, BM25, fuse, rerank
+    requests_per_user: 20
+  - endpoint: answer_stream   # full answer; first event = passages, last = checked answer
+    requests_per_user: 3

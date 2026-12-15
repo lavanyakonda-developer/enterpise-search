@@ -1,0 +1,7 @@
+# Full release corpus (all 511,958 documents), for the final test-split run.
+name: full
+release_zip: data/raw/v1.0.0/all_documents.zip
+question_files:
+  - data/raw/v1.0.0/questions.jsonl
+  - data/raw/v1.0.0/extra_questions.jsonl
+distractors: null  # every document

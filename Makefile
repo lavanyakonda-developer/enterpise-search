@@ -1,4 +1,4 @@
-.PHONY: setup data inspect up down test lint index serve eval eval-retrieval evalset
+.PHONY: setup data inspect up down test lint index serve web load eval eval-retrieval evalset
 
 setup:            ## install deps + git hooks
 	uv sync
@@ -25,8 +25,14 @@ lint:
 index:            ## chunk + embed + load Qdrant for CONFIG (default: e0 baseline)
 	uv run python scripts/build_index.py $(or $(CONFIG),configs/experiments/e0_baseline.yaml)
 
-serve:            ## API on http://127.0.0.1:8000 (docs at /docs)
-	uv run uvicorn entsearch.api.main:app --port 8000
+serve:            ## API on http://127.0.0.1:8000 (docs at /docs) for CONFIG (default: cited answers)
+	ENTSEARCH_CONFIG=$(or $(CONFIG),configs/experiments/e6_cited.yaml) uv run uvicorn entsearch.api.main:app --port 8000
+
+web:              ## UI on http://localhost:5173 (needs `make serve`)
+	cd frontend && npm install && npm run dev
+
+load:             ## load test against the running API (LOAD=configs/load/...)
+	uv run python evals/load_test.py $(or $(LOAD),configs/load/dev_10users.yaml)
 
 eval:             ## full scorecard (generation + judge) on dev for CONFIG; cached LLM calls
 	uv run python evals/run_experiment.py $(or $(CONFIG),configs/experiments/e0_baseline.yaml) --split dev

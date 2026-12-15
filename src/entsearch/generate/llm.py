@@ -17,6 +17,7 @@ import httpx
 from pydantic import BaseModel
 
 from entsearch.config import GeneratorConfig
+from entsearch.tracing import Attr, Kind, span
 
 
 class LLMResult(BaseModel):
@@ -91,6 +92,27 @@ class OllamaChat:
     ) -> LLMResult:
         """Generate (or read from cache). Empty outputs are returned but never cached."""
         req = self.request(messages, schema, think)
+        with span(
+            "llm",
+            Kind.LLM,
+            **{
+                Attr.LLM_MODEL_NAME: self.config.model,
+                Attr.INPUT_VALUE: messages[-1]["content"],
+                Attr.LLM_INVOCATION_PARAMETERS: json.dumps(req["options"]),
+            },
+        ) as s:
+            result = self._complete(req)
+            s.set_attribute(Attr.OUTPUT_VALUE, result.text)
+            s.set_attribute("llm.cached", result.cached)
+            if result.prompt_tokens is not None:
+                s.set_attribute(Attr.LLM_TOKEN_COUNT_PROMPT, result.prompt_tokens)
+            if result.completion_tokens is not None:
+                s.set_attribute(Attr.LLM_TOKEN_COUNT_COMPLETION, result.completion_tokens)
+            if result.done_reason:
+                s.set_attribute(Attr.LLM_FINISH_REASON, result.done_reason)
+        return result
+
+    def _complete(self, req: dict) -> LLMResult:
         key = self.cache.key(req)
         cached = self.cache.get(key)
         if cached is not None:

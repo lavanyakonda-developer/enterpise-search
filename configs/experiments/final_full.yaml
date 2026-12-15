@@ -1,0 +1,7 @@
+# Final config on the full corpus, for the single test-split run. Vectors and payload are
+# memory-mapped: ~1.7M chunks do not fit in RAM next to the local LLMs.
+base: e6_cited.yaml
+name: final_full
+corpus_config: configs/corpora/full.yaml
+index:
+  on_disk: true
